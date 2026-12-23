@@ -49,3 +49,16 @@ pub fn has_sudo_password(state: State<'_, AppState>, id: String) -> Result<bool,
         ))),
     }
 }
+
+/// Retrieves the sudo password for privileged operations.
+pub(crate) fn sudo_password(host_id: &str) -> Result<Zeroizing<String>, CommandError> {
+    match sudo_entry(host_id)?.get_password().map(Zeroizing::new) {
+        Ok(password) => Ok(password),
+        Err(keyring::Error::NoEntry) => Err(CommandError::new(
+            "senha de sudo não configurada para esta máquina",
+        )),
+        Err(err) => Err(CommandError::new(format!(
+            "falha ao ler do keyring: {err}"
+        ))),
+    }
+}

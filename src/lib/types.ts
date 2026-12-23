@@ -48,3 +48,21 @@ export interface SshConfigPreview {
   path: string;
   entries: SshConfigEntry[];
 }
+
+/** A human account on a remote machine, with its sudo capabilities. */
+export interface SystemUser {
+  name: string;
+  uid: number;
+  gid: number;
+  shell: string;
+  groups: string[];
+  in_sudo_group: boolean;
+  sudo_allowed: boolean | null;
+  sudo_nopasswd: boolean;
+  sudo_detail: string | null;
+}
+
+export interface SystemUsersReport {
+  users: SystemUser[];
+  sudo_status_error: string | null;
+}

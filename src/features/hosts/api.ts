@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ipc } from "@/lib/ipc";
-import type { Host, HostInput, SshConfigPreview } from "@/lib/types";
+import type { Host, HostInput, SshConfigPreview, SystemUsersReport } from "@/lib/types";
 
 export const hostsKey = ["hosts"] as const;
 
@@ -71,5 +71,12 @@ export function useImportHosts() {
       return created;
     },
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: hostsKey }),
+  });
+}
+
+export function useSystemUsers(hostId: string) {
+  return useQuery({
+    queryKey: ["system-users", hostId],
+    queryFn: () => ipc<SystemUsersReport>("list_system_users", { id: hostId }),
   });
 }

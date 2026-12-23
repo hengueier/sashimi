@@ -1,8 +1,9 @@
 import { useState, type ReactNode } from "react";
-import { CalendarClock, ChevronLeft, KeyRound, Users } from "lucide-react";
+import { CalendarClock, ChevronLeft, KeyRound } from "lucide-react";
 import { Badge } from "@/ui/Badge/Badge";
 import { EmptyState } from "@/ui/EmptyState/EmptyState";
 import type { Host } from "@/lib/types";
+import { HostUsersTab } from "./HostUsersTab";
 import { SudoCredentialCard } from "./SudoCredentialCard";
 import styles from "./HostDetailPage.module.scss";
 
@@ -130,11 +131,7 @@ export function HostDetailPage({ host, onBack }: HostDetailPageProps) {
 
       {tab === "users" && (
         <div className={styles.panel}>
-          <EmptyState
-            icon={Users}
-            title="Gestão de usuários"
-            description="Listar usuários, ativar/desativar sudo e conceder sudo por tempo."
-          />
+          <HostUsersTab hostId={host.id} />
         </div>
       )}
 
