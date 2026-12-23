@@ -8,6 +8,7 @@ import {
   TerminalSquare,
   type LucideIcon,
 } from "lucide-react";
+import markUrl from "@/assets/sashimi-mark.svg";
 import { isTauri } from "@/lib/ipc";
 import styles from "./AppShell.module.scss";
 
@@ -38,19 +39,7 @@ export function AppShell({ active, onNavigate, children }: AppShellProps) {
     <div className={styles.shell}>
       <aside className={styles.sidebar}>
         <div className={styles.brand}>
-          <svg className={styles.brandMark} viewBox="0 0 1024 1024" aria-hidden="true">
-            <rect width="1024" height="1024" rx="224" className={styles.brandMarkBg} />
-            <g className={styles.brandMarkEdges} strokeWidth="44" strokeLinecap="round">
-              <line x1="512" y1="312" x2="316" y2="628" />
-              <line x1="512" y1="312" x2="708" y2="628" />
-              <line x1="316" y1="628" x2="708" y2="628" />
-            </g>
-            <g className={styles.brandMarkNodes}>
-              <circle cx="512" cy="312" r="92" />
-              <circle cx="316" cy="628" r="92" />
-              <circle cx="708" cy="628" r="92" />
-            </g>
-          </svg>
+          <img src={markUrl} className={styles.brandMark} alt="" aria-hidden="true" />
           <span>Sashimi</span>
         </div>
 

@@ -27,18 +27,7 @@
   width: 26px;
   height: 26px;
   flex: none;
-}
-
-.brandMarkBg {
-  fill: var(--sashimi-surface-raised);
-}
-
-.brandMarkEdges {
-  stroke: var(--sashimi-accent);
-}
-
-.brandMarkNodes {
-  fill: var(--sashimi-accent);
+  border-radius: 6px;
 }
 
 .nav {
