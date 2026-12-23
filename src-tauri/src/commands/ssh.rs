@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use cluster_buddy_core::{
+use sashimi_core::{
     inventory::{AuthMethod, Host},
     ssh::{self, ConnectionCheck, SshAuth, SshTarget},
 };

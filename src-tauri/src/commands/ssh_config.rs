@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use cluster_buddy_core::ssh_config::{self, SshConfigEntry};
+use sashimi_core::ssh_config::{self, SshConfigEntry};
 use serde::Serialize;
 use tauri::{AppHandle, Manager, State};
 
@@ -75,7 +75,7 @@ fn write_private_file(path: &Path, content: &str) -> std::io::Result<()> {
     }
 
     // Write to a sibling temp file, restrict permissions, then rename atomically.
-    let temp = path.with_extension("tmp-cluster-buddy");
+    let temp = path.with_extension("tmp-sashimi");
     std::fs::write(&temp, content)?;
 
     #[cfg(unix)]

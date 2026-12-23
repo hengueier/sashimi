@@ -1,4 +1,4 @@
-use cluster_buddy_core::system_users::{self, SystemUser};
+use sashimi_core::system_users::{self, SystemUser};
 use serde::Serialize;
 use tauri::{AppHandle, State};
 

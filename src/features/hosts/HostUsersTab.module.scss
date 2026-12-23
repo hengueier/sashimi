@@ -1,12 +1,12 @@
 .wrapper {
   display: flex;
   flex-direction: column;
-  gap: var(--cb-space-4);
+  gap: var(--sashimi-space-4);
 }
 
 .muted {
   margin: 0;
-  color: var(--cb-text-muted);
+  color: var(--sashimi-text-muted);
   font-size: 13px;
 }
 
@@ -15,22 +15,22 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--cb-space-3);
-  padding: var(--cb-space-3) var(--cb-space-4);
-  border-radius: var(--cb-radius-md);
+  gap: var(--sashimi-space-3);
+  padding: var(--sashimi-space-3) var(--sashimi-space-4);
+  border-radius: var(--sashimi-radius-md);
   font-size: 12.5px;
 }
 
 .errorBox {
-  border: 1px solid color-mix(in srgb, var(--cb-danger) 40%, transparent);
-  background: color-mix(in srgb, var(--cb-danger) 8%, transparent);
-  color: var(--cb-danger);
+  border: 1px solid color-mix(in srgb, var(--sashimi-danger) 40%, transparent);
+  background: color-mix(in srgb, var(--sashimi-danger) 8%, transparent);
+  color: var(--sashimi-danger);
 }
 
 .warning {
-  border: 1px solid color-mix(in srgb, var(--cb-warning) 40%, transparent);
-  background: color-mix(in srgb, var(--cb-warning) 8%, transparent);
-  color: var(--cb-warning);
+  border: 1px solid color-mix(in srgb, var(--sashimi-warning) 40%, transparent);
+  background: color-mix(in srgb, var(--sashimi-warning) 8%, transparent);
+  color: var(--sashimi-warning);
 }
 
 .table {
@@ -39,8 +39,8 @@
 
   th {
     padding: 8px 12px;
-    border-bottom: 1px solid var(--cb-border);
-    color: var(--cb-text-faint);
+    border-bottom: 1px solid var(--sashimi-border);
+    color: var(--sashimi-text-faint);
     font-size: 11px;
     font-weight: 500;
     letter-spacing: 0.08em;
@@ -50,7 +50,7 @@
 
   td {
     padding: 10px 12px;
-    border-bottom: 1px solid var(--cb-border);
+    border-bottom: 1px solid var(--sashimi-border);
     font-size: 13px;
     vertical-align: middle;
   }
@@ -60,7 +60,7 @@
   }
 
   tbody tr:hover {
-    background: var(--cb-surface-raised);
+    background: var(--sashimi-surface-raised);
   }
 }
 
@@ -71,13 +71,13 @@
 
 .shell {
   display: block;
-  color: var(--cb-text-faint);
-  font-family: var(--cb-font-mono);
+  color: var(--sashimi-text-faint);
+  font-family: var(--sashimi-font-mono);
   font-size: 10.5px;
 }
 
 .mono {
-  font-family: var(--cb-font-mono);
+  font-family: var(--sashimi-font-mono);
   font-size: 12px;
 }
 
@@ -97,29 +97,29 @@
 .presets {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--cb-space-2);
-  margin-bottom: var(--cb-space-4);
+  gap: var(--sashimi-space-2);
+  margin-bottom: var(--sashimi-space-4);
 }
 
 .preset {
   padding: 5px 10px;
-  border: 1px solid var(--cb-border-strong);
+  border: 1px solid var(--sashimi-border-strong);
   border-radius: 999px;
   background: transparent;
-  color: var(--cb-text-muted);
+  color: var(--sashimi-text-muted);
   font: inherit;
   font-size: 12px;
   cursor: pointer;
 
   &:hover {
-    color: var(--cb-text);
+    color: var(--sashimi-text);
   }
 }
 
 .presetActive {
-  border-color: var(--cb-accent);
-  background: color-mix(in srgb, var(--cb-accent) 12%, transparent);
-  color: var(--cb-accent);
+  border-color: var(--sashimi-accent);
+  background: color-mix(in srgb, var(--sashimi-accent) 12%, transparent);
+  color: var(--sashimi-accent);
 }
 
 .rowActions {
@@ -129,26 +129,26 @@
 
 .dialogText {
   margin: 0;
-  color: var(--cb-text-muted);
+  color: var(--sashimi-text-muted);
   font-size: 13px;
 }
 
 .dialogError {
-  margin: var(--cb-space-3) 0 0;
-  padding: var(--cb-space-2) var(--cb-space-3);
-  border: 1px solid color-mix(in srgb, var(--cb-danger) 40%, transparent);
-  border-radius: var(--cb-radius-md);
-  background: color-mix(in srgb, var(--cb-danger) 8%, transparent);
-  color: var(--cb-danger);
+  margin: var(--sashimi-space-3) 0 0;
+  padding: var(--sashimi-space-2) var(--sashimi-space-3);
+  border: 1px solid color-mix(in srgb, var(--sashimi-danger) 40%, transparent);
+  border-radius: var(--sashimi-radius-md);
+  background: color-mix(in srgb, var(--sashimi-danger) 8%, transparent);
+  color: var(--sashimi-danger);
   font-size: 12px;
 }
 
 .dialogWarning {
-  margin: var(--cb-space-3) 0 0;
-  padding: var(--cb-space-2) var(--cb-space-3);
-  border: 1px solid color-mix(in srgb, var(--cb-warning) 40%, transparent);
-  border-radius: var(--cb-radius-md);
-  background: color-mix(in srgb, var(--cb-warning) 8%, transparent);
-  color: var(--cb-warning);
+  margin: var(--sashimi-space-3) 0 0;
+  padding: var(--sashimi-space-2) var(--sashimi-space-3);
+  border: 1px solid color-mix(in srgb, var(--sashimi-warning) 40%, transparent);
+  border-radius: var(--sashimi-radius-md);
+  background: color-mix(in srgb, var(--sashimi-warning) 8%, transparent);
+  color: var(--sashimi-warning);
   font-size: 12px;
 }

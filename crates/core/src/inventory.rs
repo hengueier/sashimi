@@ -617,7 +617,7 @@ mod tests {
 
     #[test]
     fn persists_across_reopen() {
-        let dir = std::env::temp_dir().join(format!("cluster-buddy-test-{}", Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("sashimi-test-{}", Uuid::new_v4()));
         let db_path = dir.join("inventory.db");
 
         {

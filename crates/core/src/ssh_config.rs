@@ -55,7 +55,7 @@ pub fn parse_file(
 /// Renders inventory hosts as OpenSSH config blocks.
 pub fn render(hosts: &[Host]) -> String {
     let mut used = std::collections::HashSet::new();
-    let mut output = String::from("# Gerado pelo Cluster Buddy\n");
+    let mut output = String::from("# Gerado pelo Sashimi\n");
 
     for host in hosts {
         let alias = unique_alias(host, &mut used);
@@ -605,7 +605,7 @@ Match host real
 
     #[test]
     fn follows_includes_from_files() {
-        let root = std::env::temp_dir().join(format!("cluster-buddy-ssh-{}", uuid::Uuid::new_v4()));
+        let root = std::env::temp_dir().join(format!("sashimi-ssh-{}", uuid::Uuid::new_v4()));
         let home = root.join("home");
         let ssh_dir = home.join(".ssh");
         let conf_dir = ssh_dir.join("config.d");

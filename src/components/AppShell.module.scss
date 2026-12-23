@@ -7,17 +7,17 @@
 .sidebar {
   display: flex;
   flex-direction: column;
-  gap: var(--cb-space-5);
-  padding: var(--cb-space-4);
-  background: var(--cb-surface);
-  border-right: 1px solid var(--cb-border);
+  gap: var(--sashimi-space-5);
+  padding: var(--sashimi-space-4);
+  background: var(--sashimi-surface);
+  border-right: 1px solid var(--sashimi-border);
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: var(--cb-space-2);
-  padding: var(--cb-space-1) var(--cb-space-2);
+  gap: var(--sashimi-space-2);
+  padding: var(--sashimi-space-1) var(--sashimi-space-2);
   font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.01em;
@@ -30,15 +30,15 @@
 }
 
 .brandMarkBg {
-  fill: var(--cb-surface-raised);
+  fill: var(--sashimi-surface-raised);
 }
 
 .brandMarkEdges {
-  stroke: var(--cb-accent);
+  stroke: var(--sashimi-accent);
 }
 
 .brandMarkNodes {
-  fill: var(--cb-accent);
+  fill: var(--sashimi-accent);
 }
 
 .nav {
@@ -50,20 +50,20 @@
 .navItem {
   display: flex;
   align-items: center;
-  gap: var(--cb-space-2);
+  gap: var(--sashimi-space-2);
   padding: 8px 10px;
   border: none;
-  border-radius: var(--cb-radius-md);
+  border-radius: var(--sashimi-radius-md);
   background: transparent;
-  color: var(--cb-text-muted);
+  color: var(--sashimi-text-muted);
   font: inherit;
   font-size: 13px;
   text-align: left;
   cursor: pointer;
 
   &:hover:not(:disabled) {
-    background: var(--cb-surface-raised);
-    color: var(--cb-text);
+    background: var(--sashimi-surface-raised);
+    color: var(--sashimi-text);
   }
 
   &:disabled {
@@ -73,37 +73,37 @@
 }
 
 .navItemActive {
-  background: var(--cb-surface-raised);
-  color: var(--cb-text);
-  box-shadow: inset 2px 0 0 var(--cb-accent);
+  background: var(--sashimi-surface-raised);
+  color: var(--sashimi-text);
+  box-shadow: inset 2px 0 0 var(--sashimi-accent);
 }
 
 .soon {
   margin-left: auto;
   font-size: 10px;
-  color: var(--cb-text-faint);
+  color: var(--sashimi-text-faint);
 }
 
 .footer {
   display: flex;
   align-items: center;
-  gap: var(--cb-space-2);
+  gap: var(--sashimi-space-2);
   margin-top: auto;
-  padding: var(--cb-space-2);
-  font-family: var(--cb-font-mono);
+  padding: var(--sashimi-space-2);
+  font-family: var(--sashimi-font-mono);
   font-size: 11px;
-  color: var(--cb-text-faint);
+  color: var(--sashimi-text-faint);
 }
 
 .demo {
   padding: 1px 6px;
-  border: 1px solid var(--cb-border-strong);
+  border: 1px solid var(--sashimi-border-strong);
   border-radius: 999px;
-  color: var(--cb-warning);
+  color: var(--sashimi-warning);
 }
 
 .main {
   min-width: 0;
-  padding: var(--cb-space-6);
+  padding: var(--sashimi-space-6);
   overflow: auto;
 }

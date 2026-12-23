@@ -7,16 +7,16 @@
 .label {
   font-size: 12px;
   font-weight: 500;
-  color: var(--cb-text-muted);
+  color: var(--sashimi-text-muted);
   letter-spacing: 0.01em;
 }
 
 .hint {
   font-size: 11px;
-  color: var(--cb-text-faint);
+  color: var(--sashimi-text-faint);
 }
 
 .error {
   font-size: 11px;
-  color: var(--cb-danger);
+  color: var(--sashimi-danger);
 }

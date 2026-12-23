@@ -4,18 +4,18 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid var(--cb-border);
-  border-radius: var(--cb-radius-lg);
-  background: var(--cb-surface);
+  border: 1px solid var(--sashimi-border);
+  border-radius: var(--sashimi-radius-lg);
+  background: var(--sashimi-surface);
 }
 
 .header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--cb-space-2);
+  gap: var(--sashimi-space-2);
   padding: 12px 14px;
-  border-bottom: 1px solid var(--cb-border);
+  border-bottom: 1px solid var(--sashimi-border);
 }
 
 .title {
@@ -26,7 +26,7 @@
 
 .summary {
   margin: 2px 0 0;
-  color: var(--cb-text-muted);
+  color: var(--sashimi-text-muted);
   font-size: 11px;
 }
 
@@ -42,7 +42,7 @@
   align-items: center;
   gap: 10px;
   padding: 8px 12px;
-  border-bottom: 1px solid var(--cb-border);
+  border-bottom: 1px solid var(--sashimi-border);
 
   &:last-child {
     border-bottom: none;
@@ -54,25 +54,25 @@
   width: 7px;
   height: 7px;
   border-radius: 999px;
-  background: var(--cb-text-faint);
+  background: var(--sashimi-text-faint);
 }
 
 .online {
-  background: var(--cb-success);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cb-success) 15%, transparent);
+  background: var(--sashimi-success);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sashimi-success) 15%, transparent);
 }
 
 .offline {
-  background: var(--cb-danger);
+  background: var(--sashimi-danger);
 }
 
 .checking {
-  background: var(--cb-warning);
+  background: var(--sashimi-warning);
   animation: pulse 1s ease-in-out infinite;
 }
 
 .unknown {
-  background: var(--cb-text-faint);
+  background: var(--sashimi-text-faint);
 }
 
 .info {
@@ -90,8 +90,8 @@
 }
 
 .meta {
-  color: var(--cb-text-muted);
-  font-family: var(--cb-font-mono);
+  color: var(--sashimi-text-muted);
+  font-family: var(--sashimi-font-mono);
   font-size: 10.5px;
 }
 
@@ -99,14 +99,14 @@
   display: inline-flex;
   padding: 4px;
   border: none;
-  border-radius: var(--cb-radius-sm);
+  border-radius: var(--sashimi-radius-sm);
   background: transparent;
-  color: var(--cb-text-faint);
+  color: var(--sashimi-text-faint);
   cursor: pointer;
 
   &:hover:not(:disabled) {
-    background: var(--cb-surface-raised);
-    color: var(--cb-text);
+    background: var(--sashimi-surface-raised);
+    color: var(--sashimi-text);
   }
 
   &:disabled {
@@ -118,7 +118,7 @@
 .empty {
   margin: 0;
   padding: 16px;
-  color: var(--cb-text-muted);
+  color: var(--sashimi-text-muted);
   font-size: 12px;
 }
 

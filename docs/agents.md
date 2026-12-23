@@ -2,7 +2,7 @@
 
 ## Contexto
 
-Cluster Buddy é um app desktop Linux (Debian-based na v1) para administrar máquinas
+Sashimi é um app desktop Linux (Debian-based na v1) para administrar máquinas
 via SSH: inventário, comandos pontuais em lote, gestão de sudo, logs, chaves SSH,
 SFTP e snippets. **Sem terminal interativo** e **sem Python** no projeto.
 
@@ -17,9 +17,9 @@ SFTP e snippets. **Sem terminal interativo** e **sem Python** no projeto.
 ```bash
 npm run build                       # tsc + vite build (frontend)
 npm run dev                         # frontend no navegador (modo demo, sem Tauri)
-cargo test -p cluster-buddy-core    # testes da lógica de domínio
-cargo fmt -p cluster-buddy-core
-cargo clippy -p cluster-buddy-core --all-targets -- -D warnings
+cargo test -p sashimi-core    # testes da lógica de domínio
+cargo fmt -p sashimi-core
+cargo clippy -p sashimi-core --all-targets -- -D warnings
 npm run tauri dev                   # app completo (requer libwebkit2gtk-4.1-dev)
 ```
 

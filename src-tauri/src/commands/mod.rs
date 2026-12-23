@@ -10,7 +10,7 @@ pub mod users;
 
 use serde::Serialize;
 
-use cluster_buddy_core::CoreError;
+use sashimi_core::CoreError;
 
 /// Serializable error returned to the frontend by IPC commands.
 #[derive(Debug, Serialize)]

@@ -2,18 +2,18 @@
   display: flex;
   flex-direction: column;
   max-height: 280px;
-  margin-bottom: var(--cb-space-4);
+  margin-bottom: var(--sashimi-space-4);
   overflow-y: auto;
-  border: 1px solid var(--cb-border);
-  border-radius: var(--cb-radius-md);
+  border: 1px solid var(--sashimi-border);
+  border-radius: var(--sashimi-radius-md);
 }
 
 .entry {
   display: flex;
   align-items: center;
-  gap: var(--cb-space-3);
+  gap: var(--sashimi-space-3);
   padding: 8px 10px;
-  border-bottom: 1px solid var(--cb-border);
+  border-bottom: 1px solid var(--sashimi-border);
   cursor: pointer;
 
   &:last-child {
@@ -21,7 +21,7 @@
   }
 
   &:hover {
-    background: var(--cb-surface-raised);
+    background: var(--sashimi-surface-raised);
   }
 }
 
@@ -35,7 +35,7 @@
 }
 
 .checkbox {
-  accent-color: var(--cb-accent);
+  accent-color: var(--sashimi-accent);
 }
 
 .entryMain {
@@ -46,13 +46,13 @@
 }
 
 .alias {
-  font-family: var(--cb-font-mono);
+  font-family: var(--sashimi-font-mono);
   font-size: 12.5px;
 }
 
 .detail {
   overflow: hidden;
-  color: var(--cb-text-muted);
+  color: var(--sashimi-text-muted);
   font-size: 11px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -60,55 +60,55 @@
 
 .identity {
   display: inline-flex;
-  color: var(--cb-text-faint);
+  color: var(--sashimi-text-faint);
 }
 
 .mono {
-  font-family: var(--cb-font-mono);
+  font-family: var(--sashimi-font-mono);
 }
 
 .muted {
   margin: 0;
-  color: var(--cb-text-muted);
+  color: var(--sashimi-text-muted);
   font-size: 12px;
   line-height: 1.6;
 }
 
 .hint {
-  margin: 0 0 var(--cb-space-4);
-  color: var(--cb-text-faint);
+  margin: 0 0 var(--sashimi-space-4);
+  color: var(--sashimi-text-faint);
   font-size: 11px;
   line-height: 1.5;
 }
 
 .output {
   width: 100%;
-  margin-bottom: var(--cb-space-4);
-  padding: var(--cb-space-3);
-  border: 1px solid var(--cb-border-strong);
-  border-radius: var(--cb-radius-md);
-  background: var(--cb-bg);
-  color: var(--cb-text);
-  font-family: var(--cb-font-mono);
+  margin-bottom: var(--sashimi-space-4);
+  padding: var(--sashimi-space-3);
+  border: 1px solid var(--sashimi-border-strong);
+  border-radius: var(--sashimi-radius-md);
+  background: var(--sashimi-bg);
+  color: var(--sashimi-text);
+  font-family: var(--sashimi-font-mono);
   font-size: 12px;
   line-height: 1.6;
   resize: vertical;
 
   &:focus {
     outline: none;
-    border-color: var(--cb-accent);
-    box-shadow: var(--cb-focus-ring);
+    border-color: var(--sashimi-accent);
+    box-shadow: var(--sashimi-focus-ring);
   }
 }
 
 .feedback {
-  margin: var(--cb-space-3) 0 0;
-  color: var(--cb-success);
+  margin: var(--sashimi-space-3) 0 0;
+  color: var(--sashimi-success);
   font-size: 12px;
 }
 
 .errorText {
-  margin: var(--cb-space-3) 0 0;
-  color: var(--cb-danger);
+  margin: var(--sashimi-space-3) 0 0;
+  color: var(--sashimi-danger);
   font-size: 12px;
 }

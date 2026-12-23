@@ -4,7 +4,7 @@
   gap: 4px;
   height: 20px;
   padding: 0 7px;
-  border: 1px solid var(--cb-border-strong);
+  border: 1px solid var(--sashimi-border-strong);
   border-radius: 999px;
   font-size: 11px;
   font-weight: 500;
@@ -13,24 +13,24 @@
 }
 
 .neutral {
-  color: var(--cb-text-muted);
-  background: var(--cb-surface-raised);
+  color: var(--sashimi-text-muted);
+  background: var(--sashimi-surface-raised);
 }
 
 .accent {
-  color: var(--cb-accent);
-  border-color: color-mix(in srgb, var(--cb-accent) 35%, transparent);
-  background: color-mix(in srgb, var(--cb-accent) 10%, transparent);
+  color: var(--sashimi-accent);
+  border-color: color-mix(in srgb, var(--sashimi-accent) 35%, transparent);
+  background: color-mix(in srgb, var(--sashimi-accent) 10%, transparent);
 }
 
 .danger {
-  color: var(--cb-danger);
-  border-color: color-mix(in srgb, var(--cb-danger) 35%, transparent);
-  background: color-mix(in srgb, var(--cb-danger) 10%, transparent);
+  color: var(--sashimi-danger);
+  border-color: color-mix(in srgb, var(--sashimi-danger) 35%, transparent);
+  background: color-mix(in srgb, var(--sashimi-danger) 10%, transparent);
 }
 
 .warning {
-  color: var(--cb-warning);
-  border-color: color-mix(in srgb, var(--cb-warning) 35%, transparent);
-  background: color-mix(in srgb, var(--cb-warning) 10%, transparent);
+  color: var(--sashimi-warning);
+  border-color: color-mix(in srgb, var(--sashimi-warning) 35%, transparent);
+  background: color-mix(in srgb, var(--sashimi-warning) 10%, transparent);
 }

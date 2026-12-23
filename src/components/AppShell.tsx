@@ -51,7 +51,7 @@ export function AppShell({ active, onNavigate, children }: AppShellProps) {
               <circle cx="708" cy="628" r="92" />
             </g>
           </svg>
-          <span>Cluster Buddy</span>
+          <span>Sashimi</span>
         </div>
 
         <nav className={styles.nav} aria-label="Seções">

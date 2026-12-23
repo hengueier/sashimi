@@ -1,4 +1,4 @@
-use cluster_buddy_core::{inventory::Host, system_users};
+use sashimi_core::{inventory::Host, system_users};
 use serde::Serialize;
 use tauri::{AppHandle, State};
 
@@ -159,10 +159,10 @@ fn set_sudo_script(user: &str, enabled: bool) -> String {
     let ignore_failure = if enabled { "" } else { " || true" };
     format!(
         r#"user='{user}'
-unit="cluster-buddy-sudo-revoke-$user.timer"
+unit="sashimi-sudo-revoke-$user.timer"
 if [ -f "/etc/systemd/system/$unit" ]; then
   systemctl disable --now "$unit" || true
-  rm -f "/etc/systemd/system/$unit" "/etc/systemd/system/cluster-buddy-sudo-revoke-$user.service"
+  rm -f "/etc/systemd/system/$unit" "/etc/systemd/system/sashimi-sudo-revoke-$user.service"
   systemctl daemon-reload
 fi
 gpasswd {flag} "$user" sudo{ignore_failure}
@@ -175,12 +175,12 @@ fn grant_timed_script(user: &str, minutes: u32) -> String {
         r#"set -e
 user='{user}'
 minutes={minutes}
-service="/etc/systemd/system/cluster-buddy-sudo-revoke-$user.service"
-timer="/etc/systemd/system/cluster-buddy-sudo-revoke-$user.timer"
+service="/etc/systemd/system/sashimi-sudo-revoke-$user.service"
+timer="/etc/systemd/system/sashimi-sudo-revoke-$user.timer"
 expiry=$(date -d "+$minutes minutes" '+%Y-%m-%d %H:%M:%S')
 cat > "$service" <<EOF
 [Unit]
-Description=Cluster Buddy: revogar sudo temporario de $user
+Description=Sashimi: revogar sudo temporario de $user
 
 [Service]
 Type=oneshot
@@ -188,20 +188,20 @@ ExecStart={GPASSWD} -d $user sudo
 EOF
 cat > "$timer" <<EOF
 [Unit]
-Description=Cluster Buddy: expiracao do sudo de $user
+Description=Sashimi: expiracao do sudo de $user
 
 [Timer]
 OnCalendar=$expiry
 Persistent=true
-Unit=cluster-buddy-sudo-revoke-$user.service
+Unit=sashimi-sudo-revoke-$user.service
 
 [Install]
 WantedBy=timers.target
 EOF
 gpasswd -a "$user" sudo
 systemctl daemon-reload
-systemctl enable "cluster-buddy-sudo-revoke-$user.timer"
-systemctl restart "cluster-buddy-sudo-revoke-$user.timer"
+systemctl enable "sashimi-sudo-revoke-$user.timer"
+systemctl restart "sashimi-sudo-revoke-$user.timer"
 "#
     )
 }
@@ -209,10 +209,10 @@ systemctl restart "cluster-buddy-sudo-revoke-$user.timer"
 fn cancel_timed_script(user: &str) -> String {
     format!(
         r#"user='{user}'
-unit="cluster-buddy-sudo-revoke-$user.timer"
+unit="sashimi-sudo-revoke-$user.timer"
 if [ -f "/etc/systemd/system/$unit" ]; then
   systemctl disable --now "$unit" || true
-  rm -f "/etc/systemd/system/$unit" "/etc/systemd/system/cluster-buddy-sudo-revoke-$user.service"
+  rm -f "/etc/systemd/system/$unit" "/etc/systemd/system/sashimi-sudo-revoke-$user.service"
   systemctl daemon-reload
 fi
 gpasswd -d "$user" sudo || true
@@ -222,9 +222,9 @@ gpasswd -d "$user" sudo || true
 
 const LIST_TIMED_SCRIPT: &str = r###"
 shopt -s nullglob
-for timer in /etc/systemd/system/cluster-buddy-sudo-revoke-*.timer; do
+for timer in /etc/systemd/system/sashimi-sudo-revoke-*.timer; do
   unit=$(basename "$timer")
-  user=${unit#cluster-buddy-sudo-revoke-}
+  user=${unit#sashimi-sudo-revoke-}
   user=${user%.timer}
   active=$(systemctl is-active "$unit" 2>/dev/null || true)
   next=$(systemctl show "$unit" -p NextElapseUSecRealtime --value 2>/dev/null || true)
@@ -314,7 +314,7 @@ mod tests {
     fn manual_toggle_cleans_up_timer() {
         let script = set_sudo_script("web", true);
 
-        assert!(script.contains("cluster-buddy-sudo-revoke-$user.timer"));
+        assert!(script.contains("sashimi-sudo-revoke-$user.timer"));
         assert!(script.contains("gpasswd -a \"$user\" sudo"));
     }
 }

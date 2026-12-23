@@ -1,4 +1,4 @@
-# Cluster Buddy
+# Sashimi
 
 Aplicativo desktop Linux para administrar máquinas Debian-based via SSH: inventário de hosts, execução de comandos pontuais (host único ou em lote), gestão de sudo de usuários, logs de atividade, chaves SSH, SFTP e snippets.
 
@@ -26,7 +26,7 @@ npm install
 npm run tauri dev   # app desktop completo
 npm run dev         # somente o frontend no navegador
 npm run build       # build do frontend
-cargo test -p cluster-buddy-core   # testes da lógica de domínio
+cargo test -p sashimi-core   # testes da lógica de domínio
 ```
 
 ## Estrutura

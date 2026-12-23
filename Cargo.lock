@@ -600,36 +600,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "cluster-buddy"
-version = "0.1.0"
-dependencies = [
- "base64 0.23.1",
- "cluster-buddy-core",
- "keyring",
- "serde",
- "serde_json",
- "tauri",
- "tauri-build",
- "tokio",
- "uuid",
- "zeroize",
-]
-
-[[package]]
-name = "cluster-buddy-core"
-version = "0.1.0"
-dependencies = [
- "glob",
- "rusqlite",
- "russh",
- "serde",
- "serde_json",
- "thiserror 2.0.24",
- "tokio",
- "uuid",
-]
-
-[[package]]
 name = "cmake"
 version = "0.1.58"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3629,6 +3599,36 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "93fc1dc3aaa9bfed95e02e6eadabb4baf7e3078b0bd1b4d7b6b0b68378900502"
 dependencies = [
  "winapi-util",
+]
+
+[[package]]
+name = "sashimi"
+version = "0.1.0"
+dependencies = [
+ "base64 0.23.1",
+ "keyring",
+ "sashimi-core",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-build",
+ "tokio",
+ "uuid",
+ "zeroize",
+]
+
+[[package]]
+name = "sashimi-core"
+version = "0.1.0"
+dependencies = [
+ "glob",
+ "rusqlite",
+ "russh",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.24",
+ "tokio",
+ "uuid",
 ]
 
 [[package]]

@@ -2,9 +2,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--cb-space-2);
+  gap: var(--sashimi-space-2);
   border: 1px solid transparent;
-  border-radius: var(--cb-radius-md);
+  border-radius: var(--sashimi-radius-md);
   font-family: inherit;
   font-weight: 500;
   cursor: pointer;
@@ -16,7 +16,7 @@
 
   &:focus-visible {
     outline: none;
-    box-shadow: var(--cb-focus-ring);
+    box-shadow: var(--sashimi-focus-ring);
   }
 
   &:disabled {
@@ -27,52 +27,52 @@
 
 .md {
   height: 34px;
-  padding: 0 var(--cb-space-4);
+  padding: 0 var(--sashimi-space-4);
   font-size: 13px;
 }
 
 .sm {
   height: 28px;
-  padding: 0 var(--cb-space-3);
+  padding: 0 var(--sashimi-space-3);
   font-size: 12px;
 }
 
 .primary {
-  background: var(--cb-accent);
+  background: var(--sashimi-accent);
   color: #06231c;
 
   &:hover:not(:disabled) {
-    background: var(--cb-accent-strong);
+    background: var(--sashimi-accent-strong);
   }
 }
 
 .secondary {
-  background: var(--cb-surface-raised);
-  border-color: var(--cb-border-strong);
-  color: var(--cb-text);
+  background: var(--sashimi-surface-raised);
+  border-color: var(--sashimi-border-strong);
+  color: var(--sashimi-text);
 
   &:hover:not(:disabled) {
-    border-color: var(--cb-text-faint);
+    border-color: var(--sashimi-text-faint);
   }
 }
 
 .ghost {
   background: transparent;
-  color: var(--cb-text-muted);
+  color: var(--sashimi-text-muted);
 
   &:hover:not(:disabled) {
-    background: var(--cb-surface-raised);
-    color: var(--cb-text);
+    background: var(--sashimi-surface-raised);
+    color: var(--sashimi-text);
   }
 }
 
 .danger {
   background: transparent;
-  border-color: color-mix(in srgb, var(--cb-danger) 45%, transparent);
-  color: var(--cb-danger);
+  border-color: color-mix(in srgb, var(--sashimi-danger) 45%, transparent);
+  color: var(--sashimi-danger);
 
   &:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--cb-danger) 12%, transparent);
+    background: color-mix(in srgb, var(--sashimi-danger) 12%, transparent);
   }
 }
 

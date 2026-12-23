@@ -5,7 +5,7 @@ import type { Host, HostInput } from "./types";
  * localStorage so the UI can be exercised without the Tauri shell.
  */
 
-const STORAGE_KEY = "cluster-buddy:demo-hosts";
+const STORAGE_KEY = "sashimi:demo-hosts";
 
 function readHosts(): Host[] {
   try {
@@ -41,9 +41,9 @@ function validate(input: HostInput): void {
   }
 }
 
-const SUDO_OVERRIDES_KEY = "cluster-buddy:demo-sudo-overrides";
-const TIMED_SUDO_KEY = "cluster-buddy:demo-timed-sudo";
-const REMOTE_JOBS_KEY = "cluster-buddy:demo-remote-jobs";
+const SUDO_OVERRIDES_KEY = "sashimi:demo-sudo-overrides";
+const TIMED_SUDO_KEY = "sashimi:demo-timed-sudo";
+const REMOTE_JOBS_KEY = "sashimi:demo-remote-jobs";
 
 interface DemoJob {
   id: string;
@@ -82,7 +82,7 @@ function sortHosts(hosts: Host[]): Host[] {
 
 function renderSshConfig(hosts: Host[]): string {
   const used = new Set<string>();
-  let output = "# Gerado pelo Cluster Buddy (demo)\n";
+  let output = "# Gerado pelo Sashimi (demo)\n";
 
   for (const host of hosts) {
     const base =
@@ -209,14 +209,14 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
     }
 
     case "has_sudo_password":
-      return (localStorage.getItem(`cluster-buddy:demo-sudo:${String(args?.id)}`) !== null) as T;
+      return (localStorage.getItem(`sashimi:demo-sudo:${String(args?.id)}`) !== null) as T;
 
     case "set_sudo_password":
-      localStorage.setItem(`cluster-buddy:demo-sudo:${String(args?.id)}`, "demo");
+      localStorage.setItem(`sashimi:demo-sudo:${String(args?.id)}`, "demo");
       return undefined as T;
 
     case "clear_sudo_password":
-      localStorage.removeItem(`cluster-buddy:demo-sudo:${String(args?.id)}`);
+      localStorage.removeItem(`sashimi:demo-sudo:${String(args?.id)}`);
       return undefined as T;
 
     case "list_system_users": {

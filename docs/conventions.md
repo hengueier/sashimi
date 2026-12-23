@@ -40,7 +40,7 @@
 ## Sass
 
 - Tokens globais como CSS custom properties em `src/styles/global.scss`
-  (`--cb-bg`, `--cb-text`, `--cb-accent`, espaçamento, raios...).
+  (`--sashimi-bg`, `--sashimi-text`, `--sashimi-accent`, espaçamento, raios...).
 - Cada componente tem seu `*.module.scss` ao lado do `.tsx`.
 - Classes locais em camelCase; variantes como classes separadas (`primary`, `sm`).
 - Nada de seletor global de elemento fora do reset em `global.scss`.

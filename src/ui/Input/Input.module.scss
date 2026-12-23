@@ -1,9 +1,9 @@
 @mixin field-base {
   width: 100%;
-  background: var(--cb-bg);
-  border: 1px solid var(--cb-border-strong);
-  border-radius: var(--cb-radius-md);
-  color: var(--cb-text);
+  background: var(--sashimi-bg);
+  border: 1px solid var(--sashimi-border-strong);
+  border-radius: var(--sashimi-radius-md);
+  color: var(--sashimi-text);
   font-family: inherit;
   font-size: 13px;
   transition:
@@ -11,13 +11,13 @@
     box-shadow 120ms ease;
 
   &::placeholder {
-    color: var(--cb-text-faint);
+    color: var(--sashimi-text-faint);
   }
 
   &:focus {
     outline: none;
-    border-color: var(--cb-accent);
-    box-shadow: var(--cb-focus-ring);
+    border-color: var(--sashimi-accent);
+    box-shadow: var(--sashimi-focus-ring);
   }
 
   &:disabled {
@@ -29,28 +29,28 @@
 .input {
   @include field-base;
   height: 34px;
-  padding: 0 var(--cb-space-3);
+  padding: 0 var(--sashimi-space-3);
 }
 
 .textarea {
   @include field-base;
   min-height: 84px;
-  padding: var(--cb-space-2) var(--cb-space-3);
+  padding: var(--sashimi-space-2) var(--sashimi-space-3);
   resize: vertical;
 }
 
 .select {
   @include field-base;
   height: 34px;
-  padding: 0 var(--cb-space-3);
+  padding: 0 var(--sashimi-space-3);
   cursor: pointer;
 }
 
 .invalid {
-  border-color: var(--cb-danger);
+  border-color: var(--sashimi-danger);
 
   &:focus {
-    border-color: var(--cb-danger);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--cb-danger) 25%, transparent);
+    border-color: var(--sashimi-danger);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--sashimi-danger) 25%, transparent);
   }
 }

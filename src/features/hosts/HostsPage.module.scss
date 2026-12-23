@@ -1,31 +1,31 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--cb-space-5);
+  gap: var(--sashimi-space-5);
   max-width: 1400px;
 }
 
 .content {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;
-  gap: var(--cb-space-4);
+  gap: var(--sashimi-space-4);
   align-items: start;
 }
 
 .selectionBar {
   display: flex;
   align-items: center;
-  gap: var(--cb-space-2);
+  gap: var(--sashimi-space-2);
   padding: 8px 12px;
-  border: 1px solid color-mix(in srgb, var(--cb-accent) 30%, transparent);
-  border-radius: var(--cb-radius-md);
-  background: color-mix(in srgb, var(--cb-accent) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--sashimi-accent) 30%, transparent);
+  border-radius: var(--sashimi-radius-md);
+  background: color-mix(in srgb, var(--sashimi-accent) 8%, transparent);
   font-size: 12px;
 }
 
 .selectionCount {
   margin-right: auto;
-  color: var(--cb-text);
+  color: var(--sashimi-text);
 }
 
 .checkCell {
@@ -35,14 +35,14 @@
 .checkbox {
   width: 14px;
   height: 14px;
-  accent-color: var(--cb-accent);
+  accent-color: var(--sashimi-accent);
   cursor: pointer;
 }
 
 .mainColumn {
   display: flex;
   flex-direction: column;
-  gap: var(--cb-space-4);
+  gap: var(--sashimi-space-4);
   min-width: 0;
 }
 
@@ -56,7 +56,7 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: var(--cb-space-4);
+  gap: var(--sashimi-space-4);
 }
 
 .title {
@@ -69,40 +69,40 @@
 .subtitle {
   margin: 2px 0 0;
   font-size: 13px;
-  color: var(--cb-text-muted);
+  color: var(--sashimi-text-muted);
 }
 
 .headerActions {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: var(--cb-space-2);
+  gap: var(--sashimi-space-2);
 }
 
 .loading {
   margin: 0;
   font-size: 13px;
-  color: var(--cb-text-muted);
+  color: var(--sashimi-text-muted);
 }
 
 .error {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--cb-space-3);
-  padding: var(--cb-space-3) var(--cb-space-4);
-  border: 1px solid color-mix(in srgb, var(--cb-danger) 40%, transparent);
-  border-radius: var(--cb-radius-md);
-  background: color-mix(in srgb, var(--cb-danger) 8%, transparent);
-  color: var(--cb-danger);
+  gap: var(--sashimi-space-3);
+  padding: var(--sashimi-space-3) var(--sashimi-space-4);
+  border: 1px solid color-mix(in srgb, var(--sashimi-danger) 40%, transparent);
+  border-radius: var(--sashimi-radius-md);
+  background: color-mix(in srgb, var(--sashimi-danger) 8%, transparent);
+  color: var(--sashimi-danger);
   font-size: 13px;
 }
 
 .tableWrap {
   overflow-x: auto;
-  border: 1px solid var(--cb-border);
-  border-radius: var(--cb-radius-lg);
-  background: var(--cb-surface);
+  border: 1px solid var(--sashimi-border);
+  border-radius: var(--sashimi-radius-lg);
+  background: var(--sashimi-surface);
 }
 
 .table {
@@ -111,8 +111,8 @@
 
   th {
     padding: 10px 14px;
-    border-bottom: 1px solid var(--cb-border);
-    color: var(--cb-text-faint);
+    border-bottom: 1px solid var(--sashimi-border);
+    color: var(--sashimi-text-faint);
     font-size: 11px;
     font-weight: 500;
     letter-spacing: 0.08em;
@@ -122,7 +122,7 @@
 
   td {
     padding: 11px 14px;
-    border-bottom: 1px solid var(--cb-border);
+    border-bottom: 1px solid var(--sashimi-border);
     font-size: 13px;
     vertical-align: middle;
   }
@@ -131,7 +131,7 @@
     transition: background-color 100ms ease;
 
     &:hover {
-      background: var(--cb-surface-raised);
+      background: var(--sashimi-surface-raised);
     }
 
     &:last-child td {
@@ -158,31 +158,31 @@
   cursor: pointer;
 
   &:hover .hostName {
-    color: var(--cb-accent);
+    color: var(--sashimi-accent);
     text-decoration: underline;
   }
 
   &:focus-visible {
     outline: none;
-    border-radius: var(--cb-radius-sm);
-    box-shadow: var(--cb-focus-ring);
+    border-radius: var(--sashimi-radius-sm);
+    box-shadow: var(--sashimi-focus-ring);
   }
 }
 
 .hostAddress {
   margin-top: 1px;
-  color: var(--cb-text-muted);
-  font-family: var(--cb-font-mono);
+  color: var(--sashimi-text-muted);
+  font-family: var(--sashimi-font-mono);
   font-size: 11.5px;
 }
 
 .mono {
-  font-family: var(--cb-font-mono);
+  font-family: var(--sashimi-font-mono);
   font-size: 12px;
 }
 
 .muted {
-  color: var(--cb-text-faint);
+  color: var(--sashimi-text-faint);
   font-size: 12px;
 }
 
@@ -201,19 +201,19 @@
 .confirmText {
   margin: 0;
   font-size: 13px;
-  color: var(--cb-text-muted);
+  color: var(--sashimi-text-muted);
 
   strong {
-    color: var(--cb-text);
+    color: var(--sashimi-text);
   }
 }
 
 .dialogError {
-  margin: var(--cb-space-3) 0 0;
-  padding: var(--cb-space-2) var(--cb-space-3);
-  border: 1px solid color-mix(in srgb, var(--cb-danger) 40%, transparent);
-  border-radius: var(--cb-radius-md);
-  background: color-mix(in srgb, var(--cb-danger) 8%, transparent);
-  color: var(--cb-danger);
+  margin: var(--sashimi-space-3) 0 0;
+  padding: var(--sashimi-space-2) var(--sashimi-space-3);
+  border: 1px solid color-mix(in srgb, var(--sashimi-danger) 40%, transparent);
+  border-radius: var(--sashimi-radius-md);
+  background: color-mix(in srgb, var(--sashimi-danger) 8%, transparent);
+  color: var(--sashimi-danger);
   font-size: 12px;
 }

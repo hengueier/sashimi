@@ -4,7 +4,7 @@ use zeroize::Zeroizing;
 use super::CommandError;
 use crate::AppState;
 
-const KEYRING_SERVICE: &str = "dev.clusterbuddy.desktop";
+const KEYRING_SERVICE: &str = "dev.sashimi.desktop";
 
 fn sudo_entry(host_id: &str) -> Result<keyring::Entry, CommandError> {
     keyring::Entry::new(KEYRING_SERVICE, &format!("{host_id}:sudo"))
