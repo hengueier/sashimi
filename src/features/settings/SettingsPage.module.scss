@@ -1,0 +1,116 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sashimi-space-5);
+  max-width: 1080px;
+}
+
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sashimi-space-4);
+}
+
+.title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.subtitle {
+  margin: 2px 0 0;
+  color: var(--sashimi-text-muted);
+  font-size: 13px;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sashimi-space-4);
+  padding: var(--sashimi-space-4);
+  border: 1px solid var(--sashimi-border);
+  border-radius: var(--sashimi-radius-lg);
+  background: var(--sashimi-surface);
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sashimi-space-3);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sectionHint {
+  margin: 2px 0 0;
+  color: var(--sashimi-text-muted);
+  font-size: 12px;
+}
+
+.muted {
+  margin: 0;
+  color: var(--sashimi-text-muted);
+  font-size: 13px;
+}
+
+.errorBox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sashimi-space-3);
+  padding: var(--sashimi-space-3) var(--sashimi-space-4);
+  border: 1px solid color-mix(in srgb, var(--sashimi-danger) 40%, transparent);
+  border-radius: var(--sashimi-radius-md);
+  background: color-mix(in srgb, var(--sashimi-danger) 8%, transparent);
+  color: var(--sashimi-danger);
+  font-size: 13px;
+}
+
+.eventList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.event {
+  display: flex;
+  align-items: center;
+  gap: var(--sashimi-space-3);
+  padding: 8px 2px;
+  border-bottom: 1px solid var(--sashimi-border);
+  font-size: 12.5px;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.target {
+  font-family: var(--sashimi-font-mono);
+  font-size: 12px;
+}
+
+.detail {
+  overflow: hidden;
+  color: var(--sashimi-text-faint);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.time {
+  margin-left: auto;
+  flex: none;
+  color: var(--sashimi-text-faint);
+  font-family: var(--sashimi-font-mono);
+  font-size: 10.5px;
+}

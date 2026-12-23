@@ -63,6 +63,7 @@ pub fn run() {
             commands::snippets::create_snippet,
             commands::snippets::update_snippet,
             commands::snippets::delete_snippet,
+            commands::audit::list_audit_events,
             commands::ssh::check_host,
             commands::runner::start_command_run,
             commands::runner::cancel_command_run,

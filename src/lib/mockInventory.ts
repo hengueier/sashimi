@@ -456,6 +456,24 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       return undefined as T;
     }
 
+    case "list_audit_events":
+      return [
+        {
+          id: "demo-audit-1",
+          action: "grant-sudo",
+          target: "debian@192.168.0.10",
+          detail: "host=web-demo",
+          created_at: new Date().toISOString(),
+        },
+        {
+          id: "demo-audit-2",
+          action: "schedule-job",
+          target: "job-demo@192.168.0.10",
+          detail: "host=web-demo run_at=1800000000",
+          created_at: new Date(Date.now() - 3_600_000).toISOString(),
+        },
+      ] as T;
+
     default:
       throw { message: `comando não suportado no modo demo: ${command}` };
   }
