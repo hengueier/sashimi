@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { KeyRound, Pencil, Plus, RefreshCw, Server, Trash2 } from "lucide-react";
+import { Download, KeyRound, Pencil, Plus, RefreshCw, Server, Trash2, Upload } from "lucide-react";
 import { Badge } from "@/ui/Badge/Badge";
 import { Button } from "@/ui/Button/Button";
 import { Dialog } from "@/ui/Dialog/Dialog";
@@ -7,13 +7,17 @@ import { EmptyState } from "@/ui/EmptyState/EmptyState";
 import { errorMessage } from "@/lib/ipc";
 import type { Host } from "@/lib/types";
 import { useDeleteHost, useHosts } from "./api";
+import { ExportSshConfigDialog } from "./ExportSshConfigDialog";
 import { HostFormDialog } from "./HostFormDialog";
+import { ImportSshConfigDialog } from "./ImportSshConfigDialog";
 import styles from "./HostsPage.module.scss";
 
 export function HostsPage() {
   const hosts = useHosts();
   const deleteHost = useDeleteHost();
   const [formOpen, setFormOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   const [editing, setEditing] = useState<Host | null>(null);
   const [deleting, setDeleting] = useState<Host | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -56,10 +60,20 @@ export function HostsPage() {
               : "Inventário de hosts"}
           </p>
         </div>
-        <Button variant="primary" onClick={openCreate}>
-          <Plus size={14} aria-hidden="true" />
-          Nova máquina
-        </Button>
+        <div className={styles.headerActions}>
+          <Button onClick={() => setImportOpen(true)}>
+            <Download size={14} aria-hidden="true" />
+            Importar
+          </Button>
+          <Button onClick={() => setExportOpen(true)}>
+            <Upload size={14} aria-hidden="true" />
+            Exportar
+          </Button>
+          <Button variant="primary" onClick={openCreate}>
+            <Plus size={14} aria-hidden="true" />
+            Nova máquina
+          </Button>
+        </div>
       </header>
 
       {hosts.isError && (
@@ -167,6 +181,14 @@ export function HostsPage() {
       )}
 
       <HostFormDialog open={formOpen} onOpenChange={setFormOpen} host={editing} />
+
+      <ImportSshConfigDialog
+        open={importOpen}
+        onOpenChange={setImportOpen}
+        existingHosts={hosts.data ?? []}
+      />
+
+      <ExportSshConfigDialog open={exportOpen} onOpenChange={setExportOpen} />
 
       <Dialog
         open={deleting !== null}

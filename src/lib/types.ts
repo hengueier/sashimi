@@ -26,3 +26,17 @@ export interface HostInput {
   tags: string[];
   notes: string;
 }
+
+/** One `Host` alias parsed from the user's OpenSSH config. */
+export interface SshConfigEntry {
+  alias: string;
+  hostname: string | null;
+  user: string | null;
+  port: number | null;
+  identity_file: string | null;
+}
+
+export interface SshConfigPreview {
+  path: string;
+  entries: SshConfigEntry[];
+}

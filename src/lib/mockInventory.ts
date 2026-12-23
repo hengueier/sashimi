@@ -37,6 +37,33 @@ function sortHosts(hosts: Host[]): Host[] {
   return [...hosts].sort((a, b) => a.label.localeCompare(b.label, "pt-BR", { sensitivity: "base" }));
 }
 
+function renderSshConfig(hosts: Host[]): string {
+  const used = new Set<string>();
+  let output = "# Gerado pelo Cluster Buddy (demo)\n";
+
+  for (const host of hosts) {
+    const base =
+      (host.label || host.hostname)
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "host";
+    let alias = base;
+    let suffix = 2;
+    while (used.has(alias)) {
+      alias = `${base}-${suffix}`;
+      suffix += 1;
+    }
+    used.add(alias);
+
+    output += `\nHost ${alias}\n    HostName ${host.hostname}\n    User ${host.username}\n`;
+    if (host.port !== 22) {
+      output += `    Port ${host.port}\n`;
+    }
+  }
+
+  return output;
+}
+
 export async function mockInvoke<T>(command: string, args?: Record<string, unknown>): Promise<T> {
   const hosts = readHosts();
 
@@ -89,6 +116,33 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       writeHosts(remaining);
       return undefined as T;
     }
+
+    case "read_ssh_config":
+      return {
+        path: "~/.ssh/config (demo no navegador)",
+        entries: [
+          {
+            alias: "web-demo",
+            hostname: "192.168.0.10",
+            user: "deploy",
+            port: 22,
+            identity_file: "~/.ssh/id_ed25519",
+          },
+          {
+            alias: "db-demo",
+            hostname: "192.168.0.20",
+            user: "admin",
+            port: 2222,
+            identity_file: null,
+          },
+        ],
+      } as T;
+
+    case "export_ssh_config":
+      return renderSshConfig(hosts) as T;
+
+    case "save_ssh_config_export":
+      return String(args?.path ?? "") as T;
 
     default:
       throw { message: `comando não suportado no modo demo: ${command}` };

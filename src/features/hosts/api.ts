@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ipc } from "@/lib/ipc";
-import type { Host, HostInput } from "@/lib/types";
+import type { Host, HostInput, SshConfigPreview } from "@/lib/types";
 
 export const hostsKey = ["hosts"] as const;
 
@@ -32,6 +32,36 @@ export function useDeleteHost() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => ipc<void>("delete_host", { id }),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: hostsKey }),
+  });
+}
+
+export function useSshConfigPreview(enabled: boolean) {
+  return useQuery({
+    queryKey: ["ssh-config", "preview"],
+    queryFn: () => ipc<SshConfigPreview>("read_ssh_config"),
+    enabled,
+  });
+}
+
+export function useExportSshConfig(enabled: boolean) {
+  return useQuery({
+    queryKey: ["ssh-config", "export"],
+    queryFn: () => ipc<string>("export_ssh_config"),
+    enabled,
+  });
+}
+
+export function useImportHosts() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (inputs: HostInput[]) => {
+      const created: Host[] = [];
+      for (const input of inputs) {
+        created.push(await ipc<Host>("create_host", { input }));
+      }
+      return created;
+    },
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: hostsKey }),
   });
 }

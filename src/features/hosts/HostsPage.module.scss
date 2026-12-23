@@ -25,6 +25,13 @@
   color: var(--cb-text-muted);
 }
 
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--cb-space-2);
+}
+
 .loading {
   margin: 0;
   font-size: 13px;
