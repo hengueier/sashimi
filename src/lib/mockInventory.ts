@@ -1,4 +1,4 @@
-import type { Host, HostInput } from "./types";
+import type { Host, HostInput, LocalSshKey } from "./types";
 
 /**
  * Browser-only stand-in for the Rust inventory commands. Data lives in
@@ -44,6 +44,27 @@ function validate(input: HostInput): void {
 const SUDO_OVERRIDES_KEY = "sashimi:demo-sudo-overrides";
 const TIMED_SUDO_KEY = "sashimi:demo-timed-sudo";
 const REMOTE_JOBS_KEY = "sashimi:demo-remote-jobs";
+const SSH_KEYS_KEY = "sashimi:demo-ssh-keys";
+
+const DEFAULT_DEMO_KEYS: LocalSshKey[] = [
+  {
+    name: "id_ed25519",
+    private_path: "~/.ssh/id_ed25519",
+    public_path: "~/.ssh/id_ed25519.pub",
+    public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDemoSashimiKey demo@sashimi",
+    fingerprint: "SHA256:demoEd25519Sashimi",
+    comment: "demo@sashimi",
+  },
+];
+
+function readDemoKeys(): LocalSshKey[] {
+  try {
+    const raw = localStorage.getItem(SSH_KEYS_KEY);
+    return raw ? (JSON.parse(raw) as LocalSshKey[]) : DEFAULT_DEMO_KEYS;
+  } catch {
+    return DEFAULT_DEMO_KEYS;
+  }
+}
 
 interface DemoJob {
   id: string;
@@ -336,6 +357,31 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
 
     case "remote_job_logs":
       return "demo: log do job no navegador\n$ comando executado\nok" as T;
+
+    case "list_ssh_keys":
+      return readDemoKeys() as T;
+
+    case "generate_ssh_key": {
+      const name = String(args?.name ?? "");
+      const comment = String(args?.comment ?? "");
+      const keys = readDemoKeys();
+      if (keys.some((key) => key.name === name)) {
+        throw { message: `já existe uma chave chamada ${name}` };
+      }
+      const key: LocalSshKey = {
+        name,
+        private_path: `~/.ssh/${name}`,
+        public_path: `~/.ssh/${name}.pub`,
+        public_key: `ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDemo${name} ${comment}`,
+        fingerprint: `SHA256:demo-${name}`,
+        comment,
+      };
+      localStorage.setItem(SSH_KEYS_KEY, JSON.stringify([...keys, key]));
+      return key as T;
+    }
+
+    case "install_public_key":
+      return undefined as T;
 
     default:
       throw { message: `comando não suportado no modo demo: ${command}` };
