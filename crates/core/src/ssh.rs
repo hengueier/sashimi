@@ -114,10 +114,13 @@ pub async fn check_connection(target: &SshTarget<'_>, auth: &SshAuth) -> Result<
 
 /// Streams the output of a remote command. Chunks are handed to `on_chunk` as
 /// they arrive; `cancel` is checked between messages and aborts the channel.
+/// When `stdin` is provided it is written to the command and the stream is
+/// closed afterwards (used for `sudo -S`, so passwords never reach argv).
 pub async fn exec_command_streaming<F>(
     target: &SshTarget<'_>,
     auth: &SshAuth,
     command: &str,
+    stdin: Option<&[u8]>,
     cancel: &mut watch::Receiver<bool>,
     mut on_chunk: F,
 ) -> Result<CommandResult>
@@ -136,6 +139,17 @@ where
         .exec(true, command)
         .await
         .map_err(|err| CoreError::Ssh(err.to_string()))?;
+
+    if let Some(stdin) = stdin {
+        channel
+            .data_bytes(stdin.to_vec())
+            .await
+            .map_err(|err| CoreError::Ssh(err.to_string()))?;
+        channel
+            .eof()
+            .await
+            .map_err(|err| CoreError::Ssh(err.to_string()))?;
+    }
 
     let mut exit_code = None;
     loop {

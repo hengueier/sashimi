@@ -3,6 +3,7 @@ import { CalendarClock, ChevronLeft, KeyRound, Users } from "lucide-react";
 import { Badge } from "@/ui/Badge/Badge";
 import { EmptyState } from "@/ui/EmptyState/EmptyState";
 import type { Host } from "@/lib/types";
+import { SudoCredentialCard } from "./SudoCredentialCard";
 import styles from "./HostDetailPage.module.scss";
 
 type Tab = "overview" | "users" | "schedules";
@@ -115,6 +116,8 @@ export function HostDetailPage({ host, onBack }: HostDetailPageProps) {
             />
             <Field label="Cadastrada em" value={new Date(host.created_at).toLocaleString("pt-BR")} />
           </dl>
+
+          <SudoCredentialCard hostId={host.id} />
 
           {host.notes && (
             <div className={styles.notes}>
