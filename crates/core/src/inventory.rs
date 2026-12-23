@@ -1,0 +1,427 @@
+use std::{
+    path::Path,
+    str::FromStr,
+    sync::{Mutex, MutexGuard},
+};
+
+use rusqlite::{params, Connection, Row};
+use serde::{Deserialize, Serialize};
+use uuid::Uuid;
+
+use crate::error::{CoreError, Result};
+
+const MIGRATIONS: &[(i64, &str)] = &[(1, include_str!("../migrations/0001_init.sql"))];
+
+const HOST_COLUMNS: &str = "id, label, hostname, port, username, auth_method, key_id, tags, \
+                           notes, host_key_fingerprint, last_seen_at, created_at, updated_at";
+
+/// How the SSH connection to a host authenticates.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum AuthMethod {
+    #[default]
+    Key,
+    Password,
+}
+
+impl AuthMethod {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            AuthMethod::Key => "key",
+            AuthMethod::Password => "password",
+        }
+    }
+}
+
+impl FromStr for AuthMethod {
+    type Err = CoreError;
+
+    fn from_str(value: &str) -> Result<Self> {
+        match value {
+            "key" => Ok(Self::Key),
+            "password" => Ok(Self::Password),
+            other => Err(CoreError::Validation(format!(
+                "unknown auth method: {other}"
+            ))),
+        }
+    }
+}
+
+/// A machine registered in the inventory.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Host {
+    pub id: String,
+    pub label: String,
+    pub hostname: String,
+    pub port: u16,
+    pub username: String,
+    pub auth_method: AuthMethod,
+    pub key_id: Option<String>,
+    pub tags: Vec<String>,
+    pub notes: String,
+    pub host_key_fingerprint: Option<String>,
+    pub last_seen_at: Option<String>,
+    pub created_at: String,
+    pub updated_at: String,
+}
+
+/// Data accepted when creating or updating a host.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct HostInput {
+    pub label: String,
+    pub hostname: String,
+    pub port: u16,
+    pub username: String,
+    pub auth_method: AuthMethod,
+    pub key_id: Option<String>,
+    pub tags: Vec<String>,
+    pub notes: String,
+}
+
+impl Default for HostInput {
+    fn default() -> Self {
+        Self {
+            label: String::new(),
+            hostname: String::new(),
+            port: 22,
+            username: String::new(),
+            auth_method: AuthMethod::default(),
+            key_id: None,
+            tags: Vec::new(),
+            notes: String::new(),
+        }
+    }
+}
+
+/// SQLite-backed host inventory.
+pub struct Inventory {
+    conn: Mutex<Connection>,
+}
+
+impl Inventory {
+    /// Opens (creating if needed) the inventory database at `path`.
+    pub fn open(path: impl AsRef<Path>) -> Result<Self> {
+        let path = path.as_ref();
+        if let Some(parent) = path.parent() {
+            if !parent.as_os_str().is_empty() {
+                std::fs::create_dir_all(parent)?;
+            }
+        }
+        Self::from_connection(Connection::open(path)?)
+    }
+
+    /// Opens an ephemeral inventory, useful for tests.
+    pub fn open_in_memory() -> Result<Self> {
+        Self::from_connection(Connection::open_in_memory()?)
+    }
+
+    fn from_connection(conn: Connection) -> Result<Self> {
+        conn.execute_batch("PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON;")?;
+        migrate(&conn)?;
+        Ok(Self {
+            conn: Mutex::new(conn),
+        })
+    }
+
+    fn lock(&self) -> Result<MutexGuard<'_, Connection>> {
+        self.conn.lock().map_err(Into::into)
+    }
+
+    pub fn list_hosts(&self) -> Result<Vec<Host>> {
+        let conn = self.lock()?;
+        let mut stmt = conn.prepare(&format!(
+            "SELECT {HOST_COLUMNS} FROM hosts ORDER BY label COLLATE NOCASE"
+        ))?;
+        let rows = stmt.query_map([], row_to_host)?;
+        rows.collect::<rusqlite::Result<Vec<_>>>()
+            .map_err(Into::into)
+    }
+
+    pub fn get_host(&self, id: &str) -> Result<Host> {
+        let conn = self.lock()?;
+        self.get(&conn, id)
+    }
+
+    pub fn create_host(&self, input: HostInput) -> Result<Host> {
+        let input = normalized(input);
+        validate(&input)?;
+        let id = Uuid::new_v4().to_string();
+        let tags = serde_json::to_string(&input.tags)?;
+        let conn = self.lock()?;
+        conn.execute(
+            "INSERT INTO hosts (id, label, hostname, port, username, auth_method, key_id, tags, notes) \
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+            params![
+                &id,
+                input.label,
+                input.hostname,
+                input.port,
+                input.username,
+                input.auth_method.as_str(),
+                input.key_id,
+                tags,
+                input.notes,
+            ],
+        )?;
+        self.get(&conn, &id)
+    }
+
+    pub fn update_host(&self, id: &str, input: HostInput) -> Result<Host> {
+        let input = normalized(input);
+        validate(&input)?;
+        let tags = serde_json::to_string(&input.tags)?;
+        let conn = self.lock()?;
+        let changed = conn.execute(
+            "UPDATE hosts SET label = ?1, hostname = ?2, port = ?3, username = ?4, \
+             auth_method = ?5, key_id = ?6, tags = ?7, notes = ?8, \
+             updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?9",
+            params![
+                input.label,
+                input.hostname,
+                input.port,
+                input.username,
+                input.auth_method.as_str(),
+                input.key_id,
+                tags,
+                input.notes,
+                id,
+            ],
+        )?;
+        if changed == 0 {
+            return Err(CoreError::NotFound(id.to_string()));
+        }
+        self.get(&conn, id)
+    }
+
+    pub fn delete_host(&self, id: &str) -> Result<()> {
+        let conn = self.lock()?;
+        let changed = conn.execute("DELETE FROM hosts WHERE id = ?1", [id])?;
+        if changed == 0 {
+            return Err(CoreError::NotFound(id.to_string()));
+        }
+        Ok(())
+    }
+
+    fn get(&self, conn: &Connection, id: &str) -> Result<Host> {
+        conn.query_row(
+            &format!("SELECT {HOST_COLUMNS} FROM hosts WHERE id = ?1"),
+            [id],
+            row_to_host,
+        )
+        .map_err(|err| match err {
+            rusqlite::Error::QueryReturnedNoRows => CoreError::NotFound(id.to_string()),
+            other => CoreError::Database(other),
+        })
+    }
+}
+
+fn migrate(conn: &Connection) -> rusqlite::Result<()> {
+    let version: i64 = conn.pragma_query_value(None, "user_version", |row| row.get(0))?;
+    for (target, sql) in MIGRATIONS {
+        if *target > version {
+            conn.execute_batch(sql)?;
+            conn.pragma_update(None, "user_version", *target)?;
+        }
+    }
+    Ok(())
+}
+
+fn normalized(mut input: HostInput) -> HostInput {
+    input.label = input.label.trim().to_string();
+    input.hostname = input.hostname.trim().to_string();
+    input.username = input.username.trim().to_string();
+    input.notes = input.notes.trim().to_string();
+    input.key_id = input.key_id.filter(|key| !key.trim().is_empty());
+    input.tags = input
+        .tags
+        .into_iter()
+        .map(|tag| tag.trim().to_string())
+        .filter(|tag| !tag.is_empty())
+        .collect();
+    input
+}
+
+fn validate(input: &HostInput) -> Result<()> {
+    if input.label.is_empty() {
+        return Err(CoreError::Validation("label is required".into()));
+    }
+    if input.hostname.is_empty() {
+        return Err(CoreError::Validation("hostname is required".into()));
+    }
+    if input.username.is_empty() {
+        return Err(CoreError::Validation("username is required".into()));
+    }
+    if input.port == 0 {
+        return Err(CoreError::Validation(
+            "port must be between 1 and 65535".into(),
+        ));
+    }
+    Ok(())
+}
+
+fn row_to_host(row: &Row<'_>) -> rusqlite::Result<Host> {
+    let port_raw: i64 = row.get("port")?;
+    let port = u16::try_from(port_raw).map_err(|err| {
+        rusqlite::Error::FromSqlConversionFailure(3, rusqlite::types::Type::Integer, Box::new(err))
+    })?;
+
+    let auth_raw: String = row.get("auth_method")?;
+    let auth_method = AuthMethod::from_str(&auth_raw).map_err(|err| {
+        rusqlite::Error::FromSqlConversionFailure(5, rusqlite::types::Type::Text, Box::new(err))
+    })?;
+
+    let tags_raw: String = row.get("tags")?;
+    let tags: Vec<String> = serde_json::from_str(&tags_raw).map_err(|err| {
+        rusqlite::Error::FromSqlConversionFailure(7, rusqlite::types::Type::Text, Box::new(err))
+    })?;
+
+    Ok(Host {
+        id: row.get("id")?,
+        label: row.get("label")?,
+        hostname: row.get("hostname")?,
+        port,
+        username: row.get("username")?,
+        auth_method,
+        key_id: row.get("key_id")?,
+        tags,
+        notes: row.get("notes")?,
+        host_key_fingerprint: row.get("host_key_fingerprint")?,
+        last_seen_at: row.get("last_seen_at")?,
+        created_at: row.get("created_at")?,
+        updated_at: row.get("updated_at")?,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn sample() -> HostInput {
+        HostInput {
+            label: "  web-01 ".into(),
+            hostname: " 10.0.0.10 ".into(),
+            username: "admin".into(),
+            tags: vec![" web ".into(), "".into(), "prod".into()],
+            notes: " máquina de produção ".into(),
+            ..HostInput::default()
+        }
+    }
+
+    #[test]
+    fn creates_and_lists_hosts() {
+        let inventory = Inventory::open_in_memory().unwrap();
+        let host = inventory.create_host(sample()).unwrap();
+
+        assert_eq!(host.label, "web-01");
+        assert_eq!(host.hostname, "10.0.0.10");
+        assert_eq!(host.port, 22);
+        assert_eq!(host.tags, vec!["web", "prod"]);
+        assert_eq!(host.notes, "máquina de produção");
+        assert_eq!(host.auth_method, AuthMethod::Key);
+        assert!(!host.id.is_empty());
+
+        let hosts = inventory.list_hosts().unwrap();
+        assert_eq!(hosts, vec![host]);
+    }
+
+    #[test]
+    fn gets_host_by_id() {
+        let inventory = Inventory::open_in_memory().unwrap();
+        let host = inventory.create_host(sample()).unwrap();
+
+        assert_eq!(inventory.get_host(&host.id).unwrap(), host);
+    }
+
+    #[test]
+    fn updates_host() {
+        let inventory = Inventory::open_in_memory().unwrap();
+        let host = inventory.create_host(sample()).unwrap();
+
+        let updated = inventory
+            .update_host(
+                &host.id,
+                HostInput {
+                    label: "db-01".into(),
+                    hostname: "10.0.0.20".into(),
+                    port: 2222,
+                    username: "postgres".into(),
+                    auth_method: AuthMethod::Password,
+                    tags: vec!["db".into()],
+                    ..HostInput::default()
+                },
+            )
+            .unwrap();
+
+        assert_eq!(updated.id, host.id);
+        assert_eq!(updated.label, "db-01");
+        assert_eq!(updated.port, 2222);
+        assert_eq!(updated.auth_method, AuthMethod::Password);
+        assert_eq!(updated.tags, vec!["db"]);
+        assert_eq!(updated.created_at, host.created_at);
+    }
+
+    #[test]
+    fn deletes_host() {
+        let inventory = Inventory::open_in_memory().unwrap();
+        let host = inventory.create_host(sample()).unwrap();
+
+        inventory.delete_host(&host.id).unwrap();
+
+        assert!(inventory.list_hosts().unwrap().is_empty());
+        assert!(matches!(
+            inventory.get_host(&host.id),
+            Err(CoreError::NotFound(_))
+        ));
+        assert!(matches!(
+            inventory.delete_host(&host.id),
+            Err(CoreError::NotFound(_))
+        ));
+    }
+
+    #[test]
+    fn rejects_invalid_input() {
+        let inventory = Inventory::open_in_memory().unwrap();
+
+        for invalid in [
+            HostInput {
+                label: " ".into(),
+                ..sample()
+            },
+            HostInput {
+                hostname: "".into(),
+                ..sample()
+            },
+            HostInput {
+                username: "".into(),
+                ..sample()
+            },
+            HostInput {
+                port: 0,
+                ..sample()
+            },
+        ] {
+            assert!(matches!(
+                inventory.create_host(invalid),
+                Err(CoreError::Validation(_))
+            ));
+        }
+    }
+
+    #[test]
+    fn persists_across_reopen() {
+        let dir = std::env::temp_dir().join(format!("cluster-buddy-test-{}", Uuid::new_v4()));
+        let db_path = dir.join("inventory.db");
+
+        {
+            let inventory = Inventory::open(&db_path).unwrap();
+            inventory.create_host(sample()).unwrap();
+        }
+
+        {
+            let inventory = Inventory::open(&db_path).unwrap();
+            assert_eq!(inventory.list_hosts().unwrap().len(), 1);
+        }
+
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+}

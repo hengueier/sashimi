@@ -3,16 +3,8 @@
 //! This crate is intentionally independent from Tauri so it can be tested
 //! without a graphical environment.
 
-pub fn version() -> &'static str {
-    env!("CARGO_PKG_VERSION")
-}
+pub mod error;
+pub mod inventory;
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn reports_package_version() {
-        assert_eq!(version(), "0.1.0");
-    }
-}
+pub use error::{CoreError, Result};
+pub use inventory::{AuthMethod, Host, HostInput, Inventory};
