@@ -1,6 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ipc } from "@/lib/ipc";
-import type { Host, HostInput, SshConfigPreview, SystemUsersReport } from "@/lib/types";
+import type {
+  Host,
+  HostInput,
+  SshConfigPreview,
+  SystemUsersReport,
+  TimedSudoGrant,
+} from "@/lib/types";
 
 export const hostsKey = ["hosts"] as const;
 
@@ -88,5 +94,36 @@ export function useSetUserSudo(hostId: string) {
       ipc<void>("set_user_sudo", { hostId, username, enabled }),
     onSuccess: () =>
       void queryClient.invalidateQueries({ queryKey: ["system-users", hostId] }),
+  });
+}
+
+export function useTimedSudo(hostId: string) {
+  return useQuery({
+    queryKey: ["timed-sudo", hostId],
+    queryFn: () => ipc<TimedSudoGrant[]>("list_timed_sudo", { hostId }),
+    refetchInterval: 60_000,
+  });
+}
+
+export function useGrantTimedSudo(hostId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ username, minutes }: { username: string; minutes: number }) =>
+      ipc<void>("grant_timed_sudo", { hostId, username, minutes }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["timed-sudo", hostId] });
+      void queryClient.invalidateQueries({ queryKey: ["system-users", hostId] });
+    },
+  });
+}
+
+export function useCancelTimedSudo(hostId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (username: string) => ipc<void>("cancel_timed_sudo", { hostId, username }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["timed-sudo", hostId] });
+      void queryClient.invalidateQueries({ queryKey: ["system-users", hostId] });
+    },
   });
 }

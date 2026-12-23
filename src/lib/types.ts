@@ -66,3 +66,11 @@ export interface SystemUsersReport {
   users: SystemUser[];
   sudo_status_error: string | null;
 }
+
+/** Sudo grant that expires through a systemd timer on the host. */
+export interface TimedSudoGrant {
+  username: string;
+  active: boolean;
+  remaining_seconds: number;
+  expires_at: string | null;
+}
