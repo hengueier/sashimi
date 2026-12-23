@@ -109,3 +109,12 @@ export interface SnippetInput {
   name: string;
   command: string;
 }
+
+/** A privileged operation recorded in the local audit trail. */
+export interface AuditEvent {
+  id: string;
+  action: string;
+  target: string;
+  detail: string | null;
+  created_at: string;
+}
