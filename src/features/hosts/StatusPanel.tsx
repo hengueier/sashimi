@@ -1,6 +1,6 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { RotateCw } from "lucide-react";
+import { RotateCw, Settings } from "lucide-react";
 import { Button } from "@/ui/Button/Button";
 import { errorMessage, ipc } from "@/lib/ipc";
 import type { ConnectionCheck, Host } from "@/lib/types";
@@ -14,11 +14,18 @@ type HostStatus =
   | { state: "offline"; error: string };
 
 const CONCURRENCY = 4;
+const REFRESH_INTERVAL_MS = 30_000;
 
-export function StatusPanel({ hosts }: { hosts: Host[] }) {
+interface StatusPanelProps {
+  hosts: Host[];
+  onConfigure: (hostId: string) => void;
+}
+
+export function StatusPanel({ hosts, onConfigure }: StatusPanelProps) {
   const queryClient = useQueryClient();
   const [statuses, setStatuses] = useState<Record<string, HostStatus>>({});
   const [running, setRunning] = useState(false);
+  const runningRef = useRef(false);
 
   const update = useCallback((id: string, status: HostStatus) => {
     setStatuses((current) => ({ ...current, [id]: status }));
@@ -37,22 +44,44 @@ export function StatusPanel({ hosts }: { hosts: Host[] }) {
     [update],
   );
 
-  async function checkAll() {
-    if (running || hosts.length === 0) return;
+  const checkAll = useCallback(async () => {
+    if (runningRef.current || hosts.length === 0) return;
+    runningRef.current = true;
     setRunning(true);
+
     const queue = [...hosts];
     const workers = Array.from({ length: Math.min(CONCURRENCY, queue.length) }, async () => {
       for (let host = queue.shift(); host; host = queue.shift()) {
         await checkHost(host);
       }
     });
+
     try {
       await Promise.all(workers);
     } finally {
+      runningRef.current = false;
       setRunning(false);
       void queryClient.invalidateQueries({ queryKey: hostsKey });
     }
-  }
+  }, [hosts, checkHost, queryClient]);
+
+  // Keep the interval callback pointing at the latest closure.
+  const checkAllRef = useRef(checkAll);
+  useEffect(() => {
+    checkAllRef.current = checkAll;
+  }, [checkAll]);
+
+  const hostIdsKey = useMemo(() => hosts.map((host) => host.id).join(","), [hosts]);
+
+  // Check on entry and refresh every 30s while the list is mounted.
+  useEffect(() => {
+    if (!hostIdsKey) return;
+    void checkAllRef.current();
+    const timer = window.setInterval(() => {
+      void checkAllRef.current();
+    }, REFRESH_INTERVAL_MS);
+    return () => window.clearInterval(timer);
+  }, [hostIdsKey]);
 
   async function recheck(host: Host) {
     await checkHost(host);
@@ -80,7 +109,12 @@ export function StatusPanel({ hosts }: { hosts: Host[] }) {
             {summary.checking > 0 ? ` · ${summary.checking} verificando` : ""}
           </p>
         </div>
-        <Button size="sm" onClick={() => void checkAll()} loading={running} disabled={hosts.length === 0}>
+        <Button
+          size="sm"
+          onClick={() => void checkAll()}
+          loading={running}
+          disabled={hosts.length === 0}
+        >
           Verificar
         </Button>
       </header>
@@ -116,6 +150,15 @@ export function StatusPanel({ hosts }: { hosts: Host[] }) {
                 disabled={status.state === "checking"}
               >
                 <RotateCw size={13} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className={styles.recheck}
+                title="Configurar máquina"
+                aria-label={`Configurar ${host.label}`}
+                onClick={() => onConfigure(host.id)}
+              >
+                <Settings size={13} aria-hidden="true" />
               </button>
             </div>
           );

@@ -169,6 +169,20 @@ export function HostsPage() {
 
           {selectionMode && count > 0 && (
             <div className={styles.selectionBar}>
+              <label className={styles.selectAll}>
+                <input
+                  type="checkbox"
+                  className={styles.checkbox}
+                  checked={allSelected}
+                  ref={(element) => {
+                    if (element) {
+                      element.indeterminate = someSelected;
+                    }
+                  }}
+                  onChange={toggleAll}
+                />
+                todas
+              </label>
               <span className={styles.selectionCount}>
                 {selected.size} {selected.size === 1 ? "selecionada" : "selecionadas"}
               </span>
@@ -191,117 +205,85 @@ export function HostsPage() {
           )}
 
           {hosts.data && count > 0 && (
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    {selectionMode && (
-                      <th className={styles.checkCell}>
-                        <input
-                          type="checkbox"
-                          className={styles.checkbox}
-                          checked={allSelected}
-                          ref={(element) => {
-                            if (element) {
-                              element.indeterminate = someSelected;
-                            }
-                          }}
-                          onChange={toggleAll}
-                          aria-label="Selecionar todas as máquinas"
-                        />
-                      </th>
-                    )}
-                    <th>Máquina</th>
-                    <th>Usuário</th>
-                    <th>Autenticação</th>
-                    <th>Tags</th>
-                    <th>Última conexão</th>
-                    <th aria-label="Ações" />
-                  </tr>
-                </thead>
-                <tbody>
-                  {hosts.data.map((host) => (
-                    <tr key={host.id}>
-                      {selectionMode && (
-                        <td className={styles.checkCell}>
-                          <input
-                            type="checkbox"
-                            className={styles.checkbox}
-                            checked={selected.has(host.id)}
-                            onChange={() => toggle(host.id)}
-                            aria-label={`Selecionar ${host.label}`}
-                          />
-                        </td>
+            <div className={styles.hostList}>
+              {hosts.data.map((host) => (
+                <article
+                  key={host.id}
+                  className={`${styles.hostCard} ${
+                    selectionMode && selected.has(host.id) ? styles.hostCardSelected : ""
+                  }`}
+                >
+                  {selectionMode && (
+                    <input
+                      type="checkbox"
+                      className={styles.checkbox}
+                      checked={selected.has(host.id)}
+                      onChange={() => toggle(host.id)}
+                      aria-label={`Selecionar ${host.label}`}
+                    />
+                  )}
+
+                  <button
+                    type="button"
+                    className={styles.hostLink}
+                    onClick={() => setSelectedHostId(host.id)}
+                  >
+                    <span className={styles.hostName}>{host.label}</span>
+                    <span className={styles.hostAddress}>
+                      {host.hostname}
+                      {host.port !== 22 ? `:${host.port}` : ""}
+                    </span>
+                  </button>
+
+                  <div className={styles.hostMeta}>
+                    <span className={styles.mono}>{host.username}</span>
+                    <Badge tone={host.auth_method === "key" ? "accent" : "neutral"}>
+                      {host.auth_method === "key" ? (
+                        <>
+                          <KeyRound size={10} aria-hidden="true" /> chave
+                        </>
+                      ) : (
+                        "senha"
                       )}
-                      <td>
-                        <button
-                          type="button"
-                          className={styles.hostLink}
-                          onClick={() => setSelectedHostId(host.id)}
-                        >
-                          <span className={styles.hostName}>{host.label}</span>
-                          <span className={styles.hostAddress}>
-                            {host.hostname}
-                            {host.port !== 22 ? `:${host.port}` : ""}
-                          </span>
-                        </button>
-                      </td>
-                      <td className={styles.mono}>{host.username}</td>
-                      <td>
-                        <Badge tone={host.auth_method === "key" ? "accent" : "neutral"}>
-                          {host.auth_method === "key" ? (
-                            <>
-                              <KeyRound size={10} aria-hidden="true" /> chave
-                            </>
-                          ) : (
-                            "senha"
-                          )}
-                        </Badge>
-                      </td>
-                      <td>
-                        {host.tags.length > 0 ? (
-                          <div className={styles.tags}>
-                            {host.tags.map((tag) => (
-                              <Badge key={tag}>{tag}</Badge>
-                            ))}
-                          </div>
-                        ) : (
-                          <span className={styles.muted}>—</span>
-                        )}
-                      </td>
-                      <td className={styles.muted}>
-                        {host.last_seen_at
-                          ? new Date(host.last_seen_at).toLocaleString("pt-BR")
-                          : "nunca"}
-                      </td>
-                      <td>
-                        <div className={styles.actions}>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            aria-label={`Editar ${host.label}`}
-                            onClick={() => openEdit(host)}
-                          >
-                            <Pencil size={14} aria-hidden="true" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            aria-label={`Remover ${host.label}`}
-                            onClick={() => openDelete(host)}
-                          >
-                            <Trash2 size={14} aria-hidden="true" />
-                          </Button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                    </Badge>
+                    {host.tags.map((tag) => (
+                      <Badge key={tag}>{tag}</Badge>
+                    ))}
+                  </div>
+
+                  <span className={styles.lastSeen}>
+                    {host.last_seen_at
+                      ? new Date(host.last_seen_at).toLocaleString("pt-BR")
+                      : "nunca conectada"}
+                  </span>
+
+                  <div className={styles.actions}>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      aria-label={`Editar ${host.label}`}
+                      onClick={() => openEdit(host)}
+                    >
+                      <Pencil size={14} aria-hidden="true" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      aria-label={`Remover ${host.label}`}
+                      onClick={() => openDelete(host)}
+                    >
+                      <Trash2 size={14} aria-hidden="true" />
+                    </Button>
+                  </div>
+                </article>
+              ))}
             </div>
           )}
         </div>
-        <StatusPanel hosts={hosts.data ?? []} />
+        <StatusPanel
+          hosts={hosts.data ?? []}
+          onConfigure={(hostId) => setSelectedHostId(hostId)}
+        />
       </div>
 
       <HostFormDialog open={formOpen} onOpenChange={setFormOpen} host={editing} />

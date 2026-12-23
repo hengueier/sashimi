@@ -28,8 +28,13 @@
   color: var(--sashimi-text);
 }
 
-.checkCell {
-  width: 34px;
+.selectAll {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--sashimi-text-muted);
+  font-size: 12px;
+  cursor: pointer;
 }
 
 .checkbox {
@@ -98,45 +103,37 @@
   font-size: 13px;
 }
 
-.tableWrap {
-  overflow-x: auto;
-  border: 1px solid var(--sashimi-border);
-  border-radius: var(--sashimi-radius-lg);
-  background: var(--sashimi-surface);
+.hostList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sashimi-space-2);
 }
 
-.table {
-  width: 100%;
-  border-collapse: collapse;
+.hostCard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sashimi-space-3);
+  padding: 10px 12px;
+  border: 1px solid var(--sashimi-border);
+  border-radius: var(--sashimi-radius-md);
+  background: var(--sashimi-surface);
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
 
-  th {
-    padding: 10px 14px;
-    border-bottom: 1px solid var(--sashimi-border);
-    color: var(--sashimi-text-faint);
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-align: left;
-    text-transform: uppercase;
+  &:hover {
+    border-color: var(--sashimi-border-strong);
+    background: var(--sashimi-surface-raised);
   }
+}
 
-  td {
-    padding: 11px 14px;
-    border-bottom: 1px solid var(--sashimi-border);
-    font-size: 13px;
-    vertical-align: middle;
-  }
+.hostCardSelected {
+  border-color: color-mix(in srgb, var(--sashimi-accent) 55%, transparent);
+  background: color-mix(in srgb, var(--sashimi-accent) 6%, var(--sashimi-surface));
 
-  tbody tr {
-    transition: background-color 100ms ease;
-
-    &:hover {
-      background: var(--sashimi-surface-raised);
-    }
-
-    &:last-child td {
-      border-bottom: none;
-    }
+  &:hover {
+    background: color-mix(in srgb, var(--sashimi-accent) 9%, var(--sashimi-surface));
   }
 }
 
@@ -146,6 +143,7 @@
 
 .hostLink {
   display: flex;
+  flex: 0 0 190px;
   flex-direction: column;
   align-items: flex-start;
   gap: 0;
@@ -169,6 +167,22 @@
   }
 }
 
+.hostMeta {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.lastSeen {
+  flex: none;
+  color: var(--sashimi-text-faint);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
 .hostAddress {
   margin-top: 1px;
   color: var(--sashimi-text-muted);
@@ -181,19 +195,9 @@
   font-size: 12px;
 }
 
-.muted {
-  color: var(--sashimi-text-faint);
-  font-size: 12px;
-}
-
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
 .actions {
   display: flex;
+  flex: none;
   justify-content: flex-end;
   gap: 2px;
 }
