@@ -16,16 +16,17 @@ pub struct SshConfigPreview {
 
 #[tauri::command]
 pub fn read_ssh_config(app: AppHandle) -> Result<SshConfigPreview, CommandError> {
-    let path = ssh_config_path(&app)?;
-    let content = match std::fs::read_to_string(&path) {
-        Ok(content) => content,
-        Err(err) if err.kind() == std::io::ErrorKind::NotFound => String::new(),
+    let home = app.path().home_dir()?;
+    let path = home.join(".ssh").join("config");
+    let entries = match ssh_config::parse_file(&path, &home) {
+        Ok(entries) => entries,
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => Vec::new(),
         Err(err) => return Err(err.into()),
     };
 
     Ok(SshConfigPreview {
         path: path.display().to_string(),
-        entries: ssh_config::parse(&content),
+        entries,
     })
 }
 
@@ -44,10 +45,6 @@ pub fn save_ssh_config_export(
     let target = resolve_path(&app, &path)?;
     write_private_file(&target, &content)?;
     Ok(target.display().to_string())
-}
-
-fn ssh_config_path(app: &AppHandle) -> Result<PathBuf, CommandError> {
-    Ok(app.path().home_dir()?.join(".ssh").join("config"))
 }
 
 fn resolve_path(app: &AppHandle, path: &str) -> Result<PathBuf, CommandError> {
