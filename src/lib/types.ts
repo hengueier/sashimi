@@ -95,3 +95,17 @@ export interface LocalSshKey {
   fingerprint: string;
   comment: string;
 }
+
+/** A saved command snippet. */
+export interface Snippet {
+  id: string;
+  name: string;
+  command: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SnippetInput {
+  name: string;
+  command: string;
+}

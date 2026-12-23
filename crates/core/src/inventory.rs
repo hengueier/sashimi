@@ -18,6 +18,7 @@ const MIGRATIONS: &[(i64, &str)] = &[
         include_str!("../migrations/0003_host_identity_files.sql"),
     ),
     (4, include_str!("../migrations/0004_audit_events.sql")),
+    (5, include_str!("../migrations/0005_snippets.sql")),
 ];
 
 const HOST_COLUMNS: &str = "id, label, hostname, port, username, auth_method, key_id, tags, \
@@ -113,6 +114,23 @@ pub struct AuditEvent {
     pub target: String,
     pub detail: Option<String>,
     pub created_at: String,
+}
+
+/// A saved command snippet.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Snippet {
+    pub id: String,
+    pub name: String,
+    pub command: String,
+    pub created_at: String,
+    pub updated_at: String,
+}
+
+/// Data accepted when creating or updating a snippet.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SnippetInput {
+    pub name: String,
+    pub command: String,
 }
 
 /// SQLite-backed host inventory.
@@ -305,6 +323,51 @@ impl Inventory {
             .map_err(Into::into)
     }
 
+    pub fn list_snippets(&self) -> Result<Vec<Snippet>> {
+        let conn = self.lock()?;
+        let mut stmt = conn.prepare(
+            "SELECT id, name, command, created_at, updated_at FROM snippets \
+             ORDER BY name COLLATE NOCASE",
+        )?;
+        let rows = stmt.query_map([], row_to_snippet)?;
+        rows.collect::<rusqlite::Result<Vec<_>>>()
+            .map_err(Into::into)
+    }
+
+    pub fn create_snippet(&self, input: SnippetInput) -> Result<Snippet> {
+        let input = normalized_snippet(input)?;
+        let id = Uuid::new_v4().to_string();
+        let conn = self.lock()?;
+        conn.execute(
+            "INSERT INTO snippets (id, name, command) VALUES (?1, ?2, ?3)",
+            params![&id, input.name, input.command],
+        )?;
+        get_snippet(&conn, &id)
+    }
+
+    pub fn update_snippet(&self, id: &str, input: SnippetInput) -> Result<Snippet> {
+        let input = normalized_snippet(input)?;
+        let conn = self.lock()?;
+        let changed = conn.execute(
+            "UPDATE snippets SET name = ?1, command = ?2, \
+             updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?3",
+            params![input.name, input.command, id],
+        )?;
+        if changed == 0 {
+            return Err(CoreError::NotFound(id.to_string()));
+        }
+        get_snippet(&conn, id)
+    }
+
+    pub fn delete_snippet(&self, id: &str) -> Result<()> {
+        let conn = self.lock()?;
+        let changed = conn.execute("DELETE FROM snippets WHERE id = ?1", [id])?;
+        if changed == 0 {
+            return Err(CoreError::NotFound(id.to_string()));
+        }
+        Ok(())
+    }
+
     fn get(&self, conn: &Connection, id: &str) -> Result<Host> {
         conn.query_row(
             &format!("SELECT {HOST_COLUMNS} FROM hosts WHERE id = ?1"),
@@ -354,6 +417,40 @@ fn normalize_paths(paths: Vec<String>) -> Vec<String> {
         }
     }
     normalized
+}
+
+fn normalized_snippet(mut input: SnippetInput) -> Result<SnippetInput> {
+    input.name = input.name.trim().to_string();
+    input.command = input.command.trim().to_string();
+    if input.name.is_empty() {
+        return Err(CoreError::Validation("name is required".into()));
+    }
+    if input.command.is_empty() {
+        return Err(CoreError::Validation("command is required".into()));
+    }
+    Ok(input)
+}
+
+fn get_snippet(conn: &Connection, id: &str) -> Result<Snippet> {
+    conn.query_row(
+        "SELECT id, name, command, created_at, updated_at FROM snippets WHERE id = ?1",
+        [id],
+        row_to_snippet,
+    )
+    .map_err(|err| match err {
+        rusqlite::Error::QueryReturnedNoRows => CoreError::NotFound(id.to_string()),
+        other => CoreError::Database(other),
+    })
+}
+
+fn row_to_snippet(row: &Row<'_>) -> rusqlite::Result<Snippet> {
+    Ok(Snippet {
+        id: row.get("id")?,
+        name: row.get("name")?,
+        command: row.get("command")?,
+        created_at: row.get("created_at")?,
+        updated_at: row.get("updated_at")?,
+    })
 }
 
 fn validate(input: &HostInput) -> Result<()> {
@@ -613,6 +710,47 @@ mod tests {
         assert_eq!(events.len(), 2);
         assert_eq!(events[0].action, "revoke-sudo");
         assert_eq!(inventory.list_audit_events(1).unwrap().len(), 1);
+    }
+
+    #[test]
+    fn manages_snippets() {
+        let inventory = Inventory::open_in_memory().unwrap();
+
+        let created = inventory
+            .create_snippet(SnippetInput {
+                name: " uptime ".into(),
+                command: " uptime -p ".into(),
+            })
+            .unwrap();
+        assert_eq!(created.name, "uptime");
+        assert_eq!(created.command, "uptime -p");
+        assert_eq!(inventory.list_snippets().unwrap(), vec![created.clone()]);
+
+        let updated = inventory
+            .update_snippet(
+                &created.id,
+                SnippetInput {
+                    name: "disk".into(),
+                    command: "df -h".into(),
+                },
+            )
+            .unwrap();
+        assert_eq!(updated.name, "disk");
+        assert_eq!(updated.command, "df -h");
+
+        inventory.delete_snippet(&created.id).unwrap();
+        assert!(inventory.list_snippets().unwrap().is_empty());
+        assert!(matches!(
+            inventory.delete_snippet(&created.id),
+            Err(CoreError::NotFound(_))
+        ));
+        assert!(matches!(
+            inventory.create_snippet(SnippetInput {
+                name: " ".into(),
+                command: "x".into()
+            }),
+            Err(CoreError::Validation(_))
+        ));
     }
 
     #[test]

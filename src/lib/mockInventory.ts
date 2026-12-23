@@ -1,4 +1,4 @@
-import type { Host, HostInput, LocalSshKey } from "./types";
+import type { Host, HostInput, LocalSshKey, Snippet } from "./types";
 
 /**
  * Browser-only stand-in for the Rust inventory commands. Data lives in
@@ -45,6 +45,15 @@ const SUDO_OVERRIDES_KEY = "sashimi:demo-sudo-overrides";
 const TIMED_SUDO_KEY = "sashimi:demo-timed-sudo";
 const REMOTE_JOBS_KEY = "sashimi:demo-remote-jobs";
 const SSH_KEYS_KEY = "sashimi:demo-ssh-keys";
+const SNIPPETS_KEY = "sashimi:demo-snippets";
+
+function readSnippets(): Snippet[] {
+  try {
+    return JSON.parse(localStorage.getItem(SNIPPETS_KEY) ?? "[]") as Snippet[];
+  } catch {
+    return [];
+  }
+}
 
 const DEFAULT_DEMO_KEYS: LocalSshKey[] = [
   {
@@ -407,6 +416,45 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
 
     case "test_key_on_host":
       return { host_key_fingerprint: "SHA256:demo", latency_ms: 42 } as T;
+
+    case "list_snippets":
+      return readSnippets() as T;
+
+    case "create_snippet": {
+      const input = args?.input as { name: string; command: string };
+      const now = timestamp();
+      const snippet: Snippet = {
+        id: crypto.randomUUID(),
+        name: input.name,
+        command: input.command,
+        created_at: now,
+        updated_at: now,
+      };
+      localStorage.setItem(SNIPPETS_KEY, JSON.stringify([...readSnippets(), snippet]));
+      return snippet as T;
+    }
+
+    case "update_snippet": {
+      const input = args?.input as { name: string; command: string };
+      const snippets = readSnippets();
+      const index = snippets.findIndex((snippet) => snippet.id === args?.id);
+      if (index === -1) throw { message: `snippet not found: ${String(args?.id)}` };
+      const updated: Snippet = {
+        ...snippets[index],
+        ...input,
+        updated_at: timestamp(),
+      };
+      snippets[index] = updated;
+      localStorage.setItem(SNIPPETS_KEY, JSON.stringify(snippets));
+      return updated as T;
+    }
+
+    case "delete_snippet": {
+      const snippets = readSnippets();
+      const remaining = snippets.filter((snippet) => snippet.id !== args?.id);
+      localStorage.setItem(SNIPPETS_KEY, JSON.stringify(remaining));
+      return undefined as T;
+    }
 
     default:
       throw { message: `comando não suportado no modo demo: ${command}` };

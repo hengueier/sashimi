@@ -25,7 +25,7 @@ const navItems: NavItem[] = [
   { id: "runner", label: "Execuções", icon: TerminalSquare, enabled: true },
   { id: "keys", label: "Chaves SSH", icon: KeyRound, enabled: true },
   { id: "files", label: "Arquivos", icon: FolderOpen, enabled: false },
-  { id: "snippets", label: "Snippets", icon: ScrollText, enabled: false },
+  { id: "snippets", label: "Snippets", icon: ScrollText, enabled: true },
   { id: "settings", label: "Configurações", icon: Settings, enabled: false },
 ];
 
