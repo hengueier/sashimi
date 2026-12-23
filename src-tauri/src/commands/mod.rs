@@ -5,6 +5,7 @@ pub mod keys;
 pub mod remote;
 pub mod runner;
 pub mod scheduler;
+pub mod sftp;
 pub mod snippets;
 pub mod ssh;
 pub mod ssh_config;

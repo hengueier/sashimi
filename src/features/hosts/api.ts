@@ -3,6 +3,7 @@ import { ipc } from "@/lib/ipc";
 import type {
   Host,
   HostInput,
+  RemoteDir,
   RemoteJob,
   SshConfigPreview,
   SystemUsersReport,
@@ -171,5 +172,29 @@ export function useRemoteJobLogs(hostId: string, jobId: string | null) {
     queryKey: ["remote-job-logs", hostId, jobId],
     queryFn: () => ipc<string>("remote_job_logs", { hostId, jobId }),
     enabled: jobId !== null,
+  });
+}
+
+export function useRemoteDir(hostId: string, path: string) {
+  return useQuery({
+    queryKey: ["remote-dir", hostId, path],
+    queryFn: () => ipc<RemoteDir>("list_remote_dir", { hostId, path }),
+  });
+}
+
+export function useRemoteFileContent(hostId: string, path: string | null) {
+  return useQuery({
+    queryKey: ["remote-file", hostId, path],
+    queryFn: () => ipc<string>("read_remote_file", { hostId, path }),
+    enabled: path !== null,
+  });
+}
+
+export function useWriteRemoteFile(hostId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ path, content }: { path: string; content: string }) =>
+      ipc<void>("write_remote_file", { hostId, path, content }),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["remote-file", hostId] }),
   });
 }

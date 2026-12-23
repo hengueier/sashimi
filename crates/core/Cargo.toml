@@ -8,9 +8,10 @@ edition = "2021"
 glob = "0.3.4"
 rusqlite = { version = "0.44.0", features = ["bundled"] }
 russh = "0.67.1"
+russh-sftp = "4.0.0"
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 thiserror = "2.0.24"
-tokio = { version = "1.55.0", features = ["rt", "macros", "time", "net", "sync"] }
+tokio = { version = "1.55.0", features = ["rt", "macros", "time", "net", "sync", "io-util"] }
 uuid = { version = "1.30.0", features = ["v4"] }
 zeroize = "1.9.2"

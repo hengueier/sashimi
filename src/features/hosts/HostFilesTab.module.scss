@@ -1,0 +1,132 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sashimi-space-4);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--sashimi-space-2);
+  padding: 6px 8px;
+  border: 1px solid var(--sashimi-border);
+  border-radius: var(--sashimi-radius-md);
+  background: var(--sashimi-surface-raised);
+}
+
+.breadcrumb {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  font-family: var(--sashimi-font-mono);
+  font-size: 11.5px;
+}
+
+.crumb {
+  padding: 2px 4px;
+  border: none;
+  border-radius: var(--sashimi-radius-sm);
+  background: transparent;
+  color: var(--sashimi-text-muted);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--sashimi-surface);
+    color: var(--sashimi-text);
+  }
+
+  & + &::before {
+    content: "/";
+  }
+}
+
+.muted {
+  margin: 0;
+  color: var(--sashimi-text-muted);
+  font-size: 13px;
+}
+
+.errorBox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sashimi-space-3);
+  padding: var(--sashimi-space-3) var(--sashimi-space-4);
+  border: 1px solid color-mix(in srgb, var(--sashimi-danger) 40%, transparent);
+  border-radius: var(--sashimi-radius-md);
+  background: color-mix(in srgb, var(--sashimi-danger) 8%, transparent);
+  color: var(--sashimi-danger);
+  font-size: 13px;
+}
+
+.errorText {
+  margin: 0;
+  color: var(--sashimi-danger);
+  font-size: 12px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--sashimi-border);
+  border-radius: var(--sashimi-radius-md);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--sashimi-space-2);
+  padding: 7px 10px;
+  border: none;
+  border-bottom: 1px solid var(--sashimi-border);
+  background: transparent;
+  color: var(--sashimi-text);
+  font: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &:hover {
+    background: var(--sashimi-surface-raised);
+  }
+}
+
+.dirIcon {
+  flex: none;
+  color: var(--sashimi-accent);
+}
+
+.fileIcon {
+  flex: none;
+  color: var(--sashimi-text-faint);
+}
+
+.name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.size {
+  flex: none;
+  color: var(--sashimi-text-faint);
+  font-family: var(--sashimi-font-mono);
+  font-size: 10.5px;
+}
+
+.editor {
+  width: 100%;
+  font-family: var(--sashimi-font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+}

@@ -456,6 +456,25 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       return undefined as T;
     }
 
+    case "list_remote_dir": {
+      const path = String(args?.path ?? "~");
+      const base = path === "~" ? "/home/debian" : path.replace(/\/$/, "");
+      return {
+        path: base,
+        entries: [
+          { name: "logs", path: `${base}/logs`, kind: "dir", size: 4096 },
+          { name: "app.conf", path: `${base}/app.conf`, kind: "file", size: 1024 },
+          { name: "backup.tar.gz", path: `${base}/backup.tar.gz`, kind: "file", size: 1048576 },
+        ],
+      } as T;
+    }
+
+    case "read_remote_file":
+      return "# demo\nport=2222\nuser=debian\n" as T;
+
+    case "write_remote_file":
+      return undefined as T;
+
     case "list_audit_events":
       return [
         {

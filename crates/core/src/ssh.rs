@@ -187,7 +187,7 @@ where
     })
 }
 
-async fn connect(
+pub(crate) async fn connect(
     target: &SshTarget<'_>,
     inactivity_timeout: Option<Duration>,
 ) -> Result<(client::Handle<HostKeyHandler>, String)> {
@@ -222,7 +222,7 @@ async fn connect(
     }
 }
 
-async fn authenticate(
+pub(crate) async fn authenticate(
     session: &mut client::Handle<HostKeyHandler>,
     target: &SshTarget<'_>,
     auth: &SshAuth,
@@ -341,7 +341,7 @@ fn fingerprint_of(key: &PublicKeyOrCertificate) -> String {
     }
 }
 
-struct HostKeyHandler {
+pub(crate) struct HostKeyHandler {
     known: Option<String>,
     observed: Arc<Mutex<Option<String>>>,
 }
