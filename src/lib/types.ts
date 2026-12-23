@@ -8,6 +8,7 @@ export interface Host {
   username: string;
   auth_method: AuthMethod;
   key_id: string | null;
+  identity_file: string | null;
   tags: string[];
   notes: string;
   host_key_fingerprint: string | null;
@@ -23,8 +24,15 @@ export interface HostInput {
   username: string;
   auth_method: AuthMethod;
   key_id: string | null;
+  identity_file: string | null;
   tags: string[];
   notes: string;
+}
+
+/** Result of a successful SSH connectivity check. */
+export interface ConnectionCheck {
+  host_key_fingerprint: string;
+  latency_ms: number;
 }
 
 /** One `Host` alias parsed from the user's OpenSSH config. */
