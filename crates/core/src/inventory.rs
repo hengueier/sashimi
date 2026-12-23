@@ -13,11 +13,15 @@ use crate::error::{CoreError, Result};
 const MIGRATIONS: &[(i64, &str)] = &[
     (1, include_str!("../migrations/0001_init.sql")),
     (2, include_str!("../migrations/0002_host_identity.sql")),
+    (
+        3,
+        include_str!("../migrations/0003_host_identity_files.sql"),
+    ),
 ];
 
 const HOST_COLUMNS: &str = "id, label, hostname, port, username, auth_method, key_id, tags, \
                            notes, host_key_fingerprint, last_seen_at, created_at, updated_at, \
-                           identity_file";
+                           identity_files";
 
 /// How the SSH connection to a host authenticates.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -61,7 +65,7 @@ pub struct Host {
     pub username: String,
     pub auth_method: AuthMethod,
     pub key_id: Option<String>,
-    pub identity_file: Option<String>,
+    pub identity_files: Vec<String>,
     pub tags: Vec<String>,
     pub notes: String,
     pub host_key_fingerprint: Option<String>,
@@ -79,7 +83,7 @@ pub struct HostInput {
     pub username: String,
     pub auth_method: AuthMethod,
     pub key_id: Option<String>,
-    pub identity_file: Option<String>,
+    pub identity_files: Vec<String>,
     pub tags: Vec<String>,
     pub notes: String,
 }
@@ -93,7 +97,7 @@ impl Default for HostInput {
             username: String::new(),
             auth_method: AuthMethod::default(),
             key_id: None,
-            identity_file: None,
+            identity_files: Vec::new(),
             tags: Vec::new(),
             notes: String::new(),
         }
@@ -154,9 +158,10 @@ impl Inventory {
         validate(&input)?;
         let id = Uuid::new_v4().to_string();
         let tags = serde_json::to_string(&input.tags)?;
+        let identity_files = serde_json::to_string(&input.identity_files)?;
         let conn = self.lock()?;
         conn.execute(
-            "INSERT INTO hosts (id, label, hostname, port, username, auth_method, key_id, tags, notes, identity_file) \
+            "INSERT INTO hosts (id, label, hostname, port, username, auth_method, key_id, tags, notes, identity_files) \
              VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
             params![
                 &id,
@@ -168,7 +173,7 @@ impl Inventory {
                 input.key_id,
                 tags,
                 input.notes,
-                input.identity_file,
+                identity_files,
             ],
         )?;
         self.get(&conn, &id)
@@ -178,10 +183,11 @@ impl Inventory {
         let input = normalized(input);
         validate(&input)?;
         let tags = serde_json::to_string(&input.tags)?;
+        let identity_files = serde_json::to_string(&input.identity_files)?;
         let conn = self.lock()?;
         let changed = conn.execute(
             "UPDATE hosts SET label = ?1, hostname = ?2, port = ?3, username = ?4, \
-             auth_method = ?5, key_id = ?6, tags = ?7, notes = ?8, identity_file = ?9, \
+             auth_method = ?5, key_id = ?6, tags = ?7, notes = ?8, identity_files = ?9, \
              updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?10",
             params![
                 input.label,
@@ -192,7 +198,7 @@ impl Inventory {
                 input.key_id,
                 tags,
                 input.notes,
-                input.identity_file,
+                identity_files,
                 id,
             ],
         )?;
@@ -256,10 +262,7 @@ fn normalized(mut input: HostInput) -> HostInput {
     input.username = input.username.trim().to_string();
     input.notes = input.notes.trim().to_string();
     input.key_id = input.key_id.filter(|key| !key.trim().is_empty());
-    input.identity_file = input
-        .identity_file
-        .map(|path| path.trim().to_string())
-        .filter(|path| !path.is_empty());
+    input.identity_files = normalize_paths(input.identity_files);
     input.tags = input
         .tags
         .into_iter()
@@ -267,6 +270,17 @@ fn normalized(mut input: HostInput) -> HostInput {
         .filter(|tag| !tag.is_empty())
         .collect();
     input
+}
+
+fn normalize_paths(paths: Vec<String>) -> Vec<String> {
+    let mut normalized: Vec<String> = Vec::new();
+    for path in paths {
+        let path = path.trim().to_string();
+        if !path.is_empty() && !normalized.contains(&path) {
+            normalized.push(path);
+        }
+    }
+    normalized
 }
 
 fn validate(input: &HostInput) -> Result<()> {
@@ -303,6 +317,11 @@ fn row_to_host(row: &Row<'_>) -> rusqlite::Result<Host> {
         rusqlite::Error::FromSqlConversionFailure(7, rusqlite::types::Type::Text, Box::new(err))
     })?;
 
+    let identity_files_raw: String = row.get("identity_files")?;
+    let identity_files: Vec<String> = serde_json::from_str(&identity_files_raw).map_err(|err| {
+        rusqlite::Error::FromSqlConversionFailure(13, rusqlite::types::Type::Text, Box::new(err))
+    })?;
+
     Ok(Host {
         id: row.get("id")?,
         label: row.get("label")?,
@@ -311,7 +330,7 @@ fn row_to_host(row: &Row<'_>) -> rusqlite::Result<Host> {
         username: row.get("username")?,
         auth_method,
         key_id: row.get("key_id")?,
-        identity_file: row.get("identity_file")?,
+        identity_files,
         tags,
         notes: row.get("notes")?,
         host_key_fingerprint: row.get("host_key_fingerprint")?,
@@ -330,7 +349,12 @@ mod tests {
             label: "  web-01 ".into(),
             hostname: " 10.0.0.10 ".into(),
             username: "admin".into(),
-            identity_file: Some(" ~/.ssh/id_ed25519 ".into()),
+            identity_files: vec![
+                " ~/.ssh/id_ed25519 ".into(),
+                "~/.ssh/id_ed25519".into(),
+                "".into(),
+                "~/.ssh/backup".into(),
+            ],
             tags: vec![" web ".into(), "".into(), "prod".into()],
             notes: " máquina de produção ".into(),
             ..HostInput::default()
@@ -347,7 +371,10 @@ mod tests {
         assert_eq!(host.port, 22);
         assert_eq!(host.tags, vec!["web", "prod"]);
         assert_eq!(host.notes, "máquina de produção");
-        assert_eq!(host.identity_file.as_deref(), Some("~/.ssh/id_ed25519"));
+        assert_eq!(
+            host.identity_files,
+            vec!["~/.ssh/id_ed25519", "~/.ssh/backup"]
+        );
         assert_eq!(host.auth_method, AuthMethod::Key);
         assert!(!host.id.is_empty());
 

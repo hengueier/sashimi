@@ -20,7 +20,7 @@ interface FormValues {
   port: string;
   username: string;
   authMethod: AuthMethod;
-  identityFile: string;
+  identityFiles: string;
   tags: string;
   notes: string;
 }
@@ -31,7 +31,7 @@ const emptyValues: FormValues = {
   port: "22",
   username: "",
   authMethod: "key",
-  identityFile: "",
+  identityFiles: "",
   tags: "",
   notes: "",
 };
@@ -43,7 +43,7 @@ function fromHost(host: Host): FormValues {
     port: String(host.port),
     username: host.username,
     authMethod: host.auth_method,
-    identityFile: host.identity_file ?? "",
+    identityFiles: host.identity_files.join("\n"),
     tags: host.tags.join(", "),
     notes: host.notes,
   };
@@ -87,7 +87,10 @@ export function HostFormDialog({ open, onOpenChange, host }: HostFormDialogProps
       username: values.username,
       auth_method: values.authMethod,
       key_id: host?.key_id ?? null,
-      identity_file: values.identityFile.trim() || null,
+      identity_files: values.identityFiles
+        .split(/[\n,]/)
+        .map((path) => path.trim())
+        .filter(Boolean),
       tags: values.tags
         .split(",")
         .map((tag) => tag.trim())
@@ -195,15 +198,16 @@ export function HostFormDialog({ open, onOpenChange, host }: HostFormDialogProps
         </div>
 
         <Field
-          label="Arquivo de chave"
+          label="Arquivos de chave"
           htmlFor="host-identity"
-          hint="Caminho local da chave privada. Vazio usa o ssh-agent."
+          hint="Um caminho por linha, na ordem de tentativa. Vazio usa o ssh-agent."
         >
-          <Input
+          <Textarea
             id="host-identity"
-            value={values.identityFile}
-            onChange={(event) => set("identityFile", event.target.value)}
-            placeholder="~/.ssh/id_ed25519"
+            rows={2}
+            value={values.identityFiles}
+            onChange={(event) => set("identityFiles", event.target.value)}
+            placeholder={"~/.ssh/id_ed25519\n~/.ssh/private"}
             className={styles.mono}
           />
         </Field>

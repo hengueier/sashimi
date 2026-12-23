@@ -19,13 +19,21 @@ pub async fn check_host(
     let host = state.inventory.get_host(&id)?;
 
     let auth = match host.auth_method {
-        AuthMethod::Key => match &host.identity_file {
-            Some(path) => SshAuth::KeyFile {
-                path: expand_path(&app, path),
-                passphrase: None,
-            },
-            None => SshAuth::Agent,
-        },
+        AuthMethod::Key => {
+            let paths: Vec<PathBuf> = host
+                .identity_files
+                .iter()
+                .map(|path| expand_path(&app, path))
+                .collect();
+            if paths.is_empty() {
+                SshAuth::Agent
+            } else {
+                SshAuth::KeyFiles {
+                    paths,
+                    passphrase: None,
+                }
+            }
+        }
         AuthMethod::Password => {
             return Err(CommandError::new(
                 "autenticação por senha ainda não configurada",

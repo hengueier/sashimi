@@ -90,11 +90,13 @@ export function ImportSshConfigDialog({
       username: entry.user ?? defaultUser.trim(),
       auth_method: "key",
       key_id: null,
-      identity_file: entry.identity_file,
+      identity_files: entry.identity_files,
       tags: ["importado"],
       notes: [
         `Importado de ${data.path}`,
-        entry.identity_file ? `IdentityFile: ${entry.identity_file}` : null,
+        entry.identity_files.length > 0
+          ? `IdentityFile: ${entry.identity_files.join(", ")}`
+          : null,
       ]
         .filter(Boolean)
         .join("\n"),
@@ -168,8 +170,8 @@ export function ImportSshConfigDialog({
                       {entry.port && entry.port !== 22 ? `:${entry.port}` : ""}
                     </span>
                   </span>
-                  {entry.identity_file && (
-                    <span className={styles.identity} title={entry.identity_file}>
+                  {entry.identity_files.length > 0 && (
+                    <span className={styles.identity} title={entry.identity_files.join(", ")}>
                       <KeyRound size={12} aria-hidden="true" />
                     </span>
                   )}

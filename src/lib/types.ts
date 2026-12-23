@@ -8,7 +8,7 @@ export interface Host {
   username: string;
   auth_method: AuthMethod;
   key_id: string | null;
-  identity_file: string | null;
+  identity_files: string[];
   tags: string[];
   notes: string;
   host_key_fingerprint: string | null;
@@ -24,7 +24,7 @@ export interface HostInput {
   username: string;
   auth_method: AuthMethod;
   key_id: string | null;
-  identity_file: string | null;
+  identity_files: string[];
   tags: string[];
   notes: string;
 }
@@ -41,7 +41,7 @@ export interface SshConfigEntry {
   hostname: string | null;
   user: string | null;
   port: number | null;
-  identity_file: string | null;
+  identity_files: string[];
 }
 
 export interface SshConfigPreview {
