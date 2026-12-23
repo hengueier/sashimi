@@ -39,7 +39,7 @@
 
 .primary {
   background: var(--sashimi-accent);
-  color: #06231c;
+  color: var(--sashimi-accent-contrast);
 
   &:hover:not(:disabled) {
     background: var(--sashimi-accent-strong);
