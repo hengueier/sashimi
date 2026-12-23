@@ -1,7 +1,7 @@
 use std::{
     collections::HashMap,
     sync::{
-        atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering},
+        atomic::{AtomicBool, AtomicUsize, Ordering},
         Arc, Mutex,
     },
 };
@@ -65,9 +65,13 @@ enum StreamKind {
 pub fn start_command_run(
     app: AppHandle,
     state: State<'_, AppState>,
+    run_id: String,
     host_ids: Vec<String>,
     command: String,
 ) -> Result<String, CommandError> {
+    if run_id.trim().is_empty() {
+        return Err(CommandError::new("run id vazio"));
+    }
     if command.trim().is_empty() {
         return Err(CommandError::new("comando vazio"));
     }
@@ -80,13 +84,17 @@ pub fn start_command_run(
         return Err(CommandError::new("selecione ao menos uma máquina"));
     }
 
-    let run_id = new_run_id();
     let (cancel_tx, cancel_rx) = watch::channel(false);
-    state
-        .runs
-        .lock()
-        .map_err(|_| CommandError::new("lock envenenado"))?
-        .insert(run_id.clone(), cancel_tx);
+    {
+        let mut runs = state
+            .runs
+            .lock()
+            .map_err(|_| CommandError::new("lock envenenado"))?;
+        if runs.contains_key(&run_id) {
+            return Err(CommandError::new("execução já em andamento"));
+        }
+        runs.insert(run_id.clone(), cancel_tx);
+    }
 
     let runs = Arc::clone(&state.runs);
     let run_id_for_task = run_id.clone();
@@ -271,13 +279,3 @@ fn finish(
 fn emit(app: &AppHandle, event: RunEvent) {
     let _ = app.emit(RUN_EVENT, event);
 }
-
-fn new_run_id() -> String {
-    let nanos = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|duration| duration.as_nanos())
-        .unwrap_or(0);
-    format!("run-{nanos}-{}", COUNTER.fetch_add(1, Ordering::Relaxed))
-}
-
-static COUNTER: AtomicU64 = AtomicU64::new(0);

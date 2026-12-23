@@ -20,16 +20,20 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { id: "hosts", label: "Máquinas", icon: Server, enabled: true },
-  { id: "runner", label: "Execuções", icon: TerminalSquare, enabled: false },
+  { id: "runner", label: "Execuções", icon: TerminalSquare, enabled: true },
   { id: "keys", label: "Chaves SSH", icon: KeyRound, enabled: false },
   { id: "files", label: "Arquivos", icon: FolderOpen, enabled: false },
   { id: "snippets", label: "Snippets", icon: ScrollText, enabled: false },
   { id: "settings", label: "Configurações", icon: Settings, enabled: false },
 ];
 
-const activeSection = "hosts";
+interface AppShellProps {
+  active: string;
+  onNavigate: (id: string) => void;
+  children: ReactNode;
+}
 
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({ active, onNavigate, children }: AppShellProps) {
   return (
     <div className={styles.shell}>
       <aside className={styles.sidebar}>
@@ -55,9 +59,12 @@ export function AppShell({ children }: { children: ReactNode }) {
             <button
               key={id}
               type="button"
-              className={`${styles.navItem} ${id === activeSection ? styles.navItemActive : ""}`}
+              className={`${styles.navItem} ${id === active ? styles.navItemActive : ""}`}
               disabled={!enabled}
               title={enabled ? undefined : "Em breve"}
+              onClick={() => {
+                if (enabled) onNavigate(id);
+              }}
             >
               <Icon size={15} aria-hidden="true" />
               <span>{label}</span>

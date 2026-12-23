@@ -1,0 +1,246 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cb-space-5);
+  max-width: 1400px;
+}
+
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--cb-space-4);
+}
+
+.title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.subtitle {
+  margin: 2px 0 0;
+  color: var(--cb-text-muted);
+  font-size: 13px;
+}
+
+.notice {
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--cb-warning) 40%, transparent);
+  border-radius: var(--cb-radius-md);
+  background: color-mix(in srgb, var(--cb-warning) 8%, transparent);
+  color: var(--cb-warning);
+  font-size: 12px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: var(--cb-space-4);
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.formCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cb-space-4);
+  padding: var(--cb-space-4);
+  border: 1px solid var(--cb-border);
+  border-radius: var(--cb-radius-lg);
+  background: var(--cb-surface);
+}
+
+.mono {
+  font-family: var(--cb-font-mono);
+}
+
+.picker {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--cb-border);
+  border-radius: var(--cb-radius-md);
+}
+
+.pickerHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cb-space-2);
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--cb-border);
+  background: var(--cb-surface-raised);
+}
+
+.pickerTitle {
+  color: var(--cb-text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.hostList {
+  display: flex;
+  flex-direction: column;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.hostOption {
+  display: flex;
+  align-items: center;
+  gap: var(--cb-space-2);
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--cb-border);
+  cursor: pointer;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &:hover {
+    background: var(--cb-surface-raised);
+  }
+}
+
+.checkbox {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--cb-accent);
+}
+
+.hostLabel {
+  overflow: hidden;
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hostAddress {
+  margin-left: auto;
+  color: var(--cb-text-faint);
+  font-family: var(--cb-font-mono);
+  font-size: 10.5px;
+}
+
+.pickerEmpty {
+  margin: 0;
+  padding: 12px;
+  color: var(--cb-text-muted);
+  font-size: 12px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.error {
+  margin: 0;
+  color: var(--cb-danger);
+  font-size: 12px;
+}
+
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cb-space-3);
+  min-width: 0;
+}
+
+.result {
+  overflow: hidden;
+  border: 1px solid var(--cb-border);
+  border-radius: var(--cb-radius-lg);
+  background: var(--cb-surface);
+}
+
+.resultHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--cb-space-2);
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--cb-border);
+}
+
+.resultLabel {
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.duration {
+  margin-left: auto;
+  color: var(--cb-text-faint);
+  font-family: var(--cb-font-mono);
+  font-size: 11px;
+}
+
+.dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--cb-text-faint);
+}
+
+.statusPending {
+  background: var(--cb-text-faint);
+}
+
+.statusRunning {
+  background: var(--cb-warning);
+  animation: pulse 1s ease-in-out infinite;
+}
+
+.statusDone {
+  background: var(--cb-success);
+}
+
+.statusError {
+  background: var(--cb-danger);
+}
+
+.resultError {
+  margin: 0;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--cb-border);
+  color: var(--cb-danger);
+  font-size: 12px;
+}
+
+.output {
+  max-height: 260px;
+  margin: 0;
+  padding: 10px 12px;
+  overflow: auto;
+  color: var(--cb-text);
+  font-family: var(--cb-font-mono);
+  font-size: 11.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.stderr {
+  color: var(--cb-danger);
+}
+
+.emptyOutput {
+  color: var(--cb-text-faint);
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
