@@ -1,0 +1,149 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cb-space-4);
+  max-width: 1080px;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: var(--cb-space-2);
+  font-size: 12px;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px;
+  border: none;
+  border-radius: var(--cb-radius-sm);
+  background: transparent;
+  color: var(--cb-text-muted);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--cb-surface-raised);
+    color: var(--cb-text);
+  }
+}
+
+.separator {
+  color: var(--cb-text-faint);
+}
+
+.current {
+  color: var(--cb-text);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--cb-space-4);
+}
+
+.title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.address {
+  margin: 2px 0 0;
+  color: var(--cb-text-muted);
+  font-family: var(--cb-font-mono);
+  font-size: 12px;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--cb-space-1);
+}
+
+.tabs {
+  display: flex;
+  gap: var(--cb-space-1);
+  border-bottom: 1px solid var(--cb-border);
+}
+
+.tab {
+  padding: 8px 12px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--cb-text-muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--cb-text);
+  }
+}
+
+.tabActive {
+  border-bottom-color: var(--cb-accent);
+  color: var(--cb-text);
+}
+
+.panel {
+  padding: var(--cb-space-5);
+  border: 1px solid var(--cb-border);
+  border-radius: var(--cb-radius-lg);
+  background: var(--cb-surface);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--cb-space-4);
+  margin: 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.fieldLabel {
+  color: var(--cb-text-faint);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.fieldValue {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+
+.mono {
+  font-family: var(--cb-font-mono);
+  font-size: 12px;
+}
+
+.notes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: var(--cb-space-5);
+  padding-top: var(--cb-space-4);
+  border-top: 1px solid var(--cb-border);
+}
+
+.notesText {
+  margin: 0;
+  color: var(--cb-text-muted);
+  font-size: 13px;
+  white-space: pre-wrap;
+}

@@ -144,6 +144,31 @@
   font-weight: 500;
 }
 
+.hostLink {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover .hostName {
+    color: var(--cb-accent);
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-radius: var(--cb-radius-sm);
+    box-shadow: var(--cb-focus-ring);
+  }
+}
+
 .hostAddress {
   margin-top: 1px;
   color: var(--cb-text-muted);
