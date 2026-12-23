@@ -1,4 +1,5 @@
 pub mod inventory;
+pub mod ssh_config;
 
 use serde::Serialize;
 
@@ -10,10 +11,28 @@ pub struct CommandError {
     pub message: String,
 }
 
+impl CommandError {
+    pub fn new(message: impl Into<String>) -> Self {
+        Self {
+            message: message.into(),
+        }
+    }
+}
+
 impl From<CoreError> for CommandError {
     fn from(err: CoreError) -> Self {
-        Self {
-            message: err.to_string(),
-        }
+        Self::new(err.to_string())
+    }
+}
+
+impl From<std::io::Error> for CommandError {
+    fn from(err: std::io::Error) -> Self {
+        Self::new(err.to_string())
+    }
+}
+
+impl From<tauri::Error> for CommandError {
+    fn from(err: tauri::Error) -> Self {
+        Self::new(err.to_string())
     }
 }
