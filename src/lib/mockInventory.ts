@@ -240,6 +240,17 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       localStorage.removeItem(`sashimi:demo-sudo:${String(args?.id)}`);
       return undefined as T;
 
+    case "has_ssh_password":
+      return (localStorage.getItem(`sashimi:demo-ssh-pass:${String(args?.id)}`) !== null) as T;
+
+    case "set_ssh_password":
+      localStorage.setItem(`sashimi:demo-ssh-pass:${String(args?.id)}`, "demo");
+      return undefined as T;
+
+    case "clear_ssh_password":
+      localStorage.removeItem(`sashimi:demo-ssh-pass:${String(args?.id)}`);
+      return undefined as T;
+
     case "list_system_users": {
       const overrides = readSudoOverrides();
       const users = [

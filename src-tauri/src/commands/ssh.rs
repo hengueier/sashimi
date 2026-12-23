@@ -45,9 +45,10 @@ pub(crate) fn build_auth(app: &AppHandle, host: &Host) -> Result<SshAuth, Comman
                 }
             })
         }
-        AuthMethod::Password => Err(CommandError::new(
-            "autenticação por senha ainda não configurada",
-        )),
+        AuthMethod::Password => {
+            let password = super::credentials::ssh_password(&host.id)?;
+            Ok(SshAuth::Password { password })
+        }
     }
 }
 

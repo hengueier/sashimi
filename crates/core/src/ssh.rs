@@ -19,6 +19,7 @@ use russh::{
 };
 use serde::{Deserialize, Serialize};
 use tokio::sync::watch;
+use zeroize::Zeroizing;
 
 use crate::error::{CoreError, Result};
 
@@ -47,7 +48,7 @@ pub enum SshAuth {
         passphrase: Option<String>,
     },
     /// Use password authentication.
-    Password { password: String },
+    Password { password: Zeroizing<String> },
 }
 
 impl fmt::Debug for SshAuth {
