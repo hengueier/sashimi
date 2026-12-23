@@ -8,6 +8,7 @@ import { errorMessage } from "@/lib/ipc";
 import type { Host } from "@/lib/types";
 import { useDeleteHost, useDeleteHosts, useHosts } from "./api";
 import { ExportSshConfigDialog } from "./ExportSshConfigDialog";
+import { HostDetailPage } from "./HostDetailPage";
 import { HostFormDialog } from "./HostFormDialog";
 import { ImportSshConfigDialog } from "./ImportSshConfigDialog";
 import { StatusPanel } from "./StatusPanel";
@@ -24,6 +25,7 @@ export function HostsPage() {
   const [deleting, setDeleting] = useState<Host | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  const [selectedHostId, setSelectedHostId] = useState<string | null>(null);
   const [batchOpen, setBatchOpen] = useState(false);
   const [batchError, setBatchError] = useState<string | null>(null);
 
@@ -90,6 +92,14 @@ export function HostsPage() {
     } catch (error) {
       setBatchError(errorMessage(error));
     }
+  }
+
+  const selectedHost = selectedHostId
+    ? data.find((host) => host.id === selectedHostId)
+    : undefined;
+
+  if (selectedHost) {
+    return <HostDetailPage host={selectedHost} onBack={() => setSelectedHostId(null)} />;
   }
 
   return (
@@ -209,11 +219,17 @@ export function HostsPage() {
                         />
                       </td>
                       <td>
-                        <div className={styles.hostName}>{host.label}</div>
-                        <div className={styles.hostAddress}>
-                          {host.hostname}
-                          {host.port !== 22 ? `:${host.port}` : ""}
-                        </div>
+                        <button
+                          type="button"
+                          className={styles.hostLink}
+                          onClick={() => setSelectedHostId(host.id)}
+                        >
+                          <span className={styles.hostName}>{host.label}</span>
+                          <span className={styles.hostAddress}>
+                            {host.hostname}
+                            {host.port !== 22 ? `:${host.port}` : ""}
+                          </span>
+                        </button>
                       </td>
                       <td className={styles.mono}>{host.username}</td>
                       <td>
