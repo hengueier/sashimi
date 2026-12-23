@@ -115,13 +115,41 @@ pub fn generate_key(ssh_dir: &Path, name: &str, comment: &str) -> Result<LocalSs
     read_key(&private_path)
 }
 
+/// Deletes a key pair (private and public files) from `~/.ssh`.
+pub fn delete_key(ssh_dir: &Path, name: &str) -> Result<()> {
+    if !is_valid_key_name(name) {
+        return Err(CoreError::Validation(
+            "nome deve casar [A-Za-z0-9._-] e não começar com '.'".into(),
+        ));
+    }
+
+    let private_path = ssh_dir.join(name);
+    let public_path = public_path(&private_path);
+    let mut removed = false;
+
+    for path in [&private_path, &public_path] {
+        match std::fs::remove_file(path) {
+            Ok(()) => removed = true,
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
+            Err(err) => return Err(err.into()),
+        }
+    }
+
+    if removed {
+        Ok(())
+    } else {
+        Err(CoreError::NotFound(name.to_string()))
+    }
+}
+
 fn public_path(private_path: &Path) -> PathBuf {
     let mut path = private_path.as_os_str().to_os_string();
     path.push(".pub");
     PathBuf::from(path)
 }
 
-fn is_valid_key_name(name: &str) -> bool {
+/// Rules for key file names inside `~/.ssh`.
+pub fn is_valid_key_name(name: &str) -> bool {
     !name.is_empty()
         && name.len() <= 64
         && !name.starts_with('.')
@@ -155,6 +183,13 @@ mod tests {
         assert!(matches!(
             generate_key(&dir, "../evil", ""),
             Err(CoreError::Validation(_))
+        ));
+
+        delete_key(&dir, "id_test").unwrap();
+        assert_eq!(list_keys(&dir).unwrap(), Vec::new());
+        assert!(matches!(
+            delete_key(&dir, "id_test"),
+            Err(CoreError::NotFound(_))
         ));
 
         std::fs::remove_dir_all(dir).unwrap();
