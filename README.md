@@ -29,6 +29,17 @@ npm run build       # build do frontend
 cargo test -p sashimi-core   # testes da lógica de domínio
 ```
 
+## Empacotamento
+
+```bash
+npm run tauri build
+```
+
+Gera os instaladores em `target/release/bundle/`:
+
+- `deb/Sashimi_<versão>_amd64.deb`
+- `appimage/Sashimi_<versão>_amd64.AppImage`
+
 ## Estrutura
 
 ```
