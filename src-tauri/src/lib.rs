@@ -45,6 +45,8 @@ pub fn run() {
             commands::keys::list_ssh_keys,
             commands::keys::generate_ssh_key,
             commands::keys::install_public_key,
+            commands::keys::delete_ssh_key,
+            commands::keys::test_key_on_host,
             commands::sudo::set_user_sudo,
             commands::sudo::grant_timed_sudo,
             commands::sudo::cancel_timed_sudo,

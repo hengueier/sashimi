@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ipc } from "@/lib/ipc";
-import type { LocalSshKey } from "@/lib/types";
+import type { ConnectionCheck, LocalSshKey } from "@/lib/types";
 
 const sshKeysKey = ["ssh-keys"] as const;
 
@@ -27,5 +27,20 @@ export function useInstallPublicKey() {
         await ipc<void>("install_public_key", { hostId, publicKey });
       }
     },
+  });
+}
+
+export function useDeleteSshKey() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (name: string) => ipc<void>("delete_ssh_key", { name }),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: sshKeysKey }),
+  });
+}
+
+export function useTestKeyOnHost() {
+  return useMutation({
+    mutationFn: ({ hostId, keyName }: { hostId: string; keyName: string }) =>
+      ipc<ConnectionCheck>("test_key_on_host", { hostId, keyName }),
   });
 }

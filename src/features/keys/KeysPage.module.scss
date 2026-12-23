@@ -143,6 +143,12 @@
   font-size: 12px;
 }
 
+.testOk {
+  margin: var(--sashimi-space-3) 0 0;
+  color: var(--sashimi-success);
+  font-size: 12px;
+}
+
 .hostPicker {
   display: flex;
   flex-direction: column;

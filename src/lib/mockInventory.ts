@@ -383,6 +383,20 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
     case "install_public_key":
       return undefined as T;
 
+    case "delete_ssh_key": {
+      const name = String(args?.name ?? "");
+      const keys = readDemoKeys();
+      const remaining = keys.filter((key) => key.name !== name);
+      if (remaining.length === keys.length) {
+        throw { message: `chave não encontrada: ${name}` };
+      }
+      localStorage.setItem(SSH_KEYS_KEY, JSON.stringify(remaining));
+      return undefined as T;
+    }
+
+    case "test_key_on_host":
+      return { host_key_fingerprint: "SHA256:demo", latency_ms: 42 } as T;
+
     default:
       throw { message: `comando não suportado no modo demo: ${command}` };
   }

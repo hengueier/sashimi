@@ -1,15 +1,15 @@
 import { useMemo, useState } from "react";
-import { Copy, KeyRound, Plus, RefreshCw, Server } from "lucide-react";
+import { Copy, KeyRound, Plus, RefreshCw, Server, Trash2, Zap } from "lucide-react";
 import { Badge } from "@/ui/Badge/Badge";
 import { Button } from "@/ui/Button/Button";
 import { Dialog } from "@/ui/Dialog/Dialog";
 import { EmptyState } from "@/ui/EmptyState/EmptyState";
 import { Field } from "@/ui/Field/Field";
-import { Input } from "@/ui/Input/Input";
+import { Input, Select } from "@/ui/Input/Input";
 import { errorMessage } from "@/lib/ipc";
 import { useHosts } from "@/features/hosts/api";
 import type { LocalSshKey } from "@/lib/types";
-import { useGenerateSshKey, useInstallPublicKey, useSshKeys } from "./api";
+import { useDeleteSshKey, useGenerateSshKey, useInstallPublicKey, useSshKeys, useTestKeyOnHost } from "./api";
 import styles from "./KeysPage.module.scss";
 
 export function KeysPage() {
@@ -17,6 +17,8 @@ export function KeysPage() {
   const hosts = useHosts();
   const generate = useGenerateSshKey();
   const install = useInstallPublicKey();
+  const deleteKey = useDeleteSshKey();
+  const testKey = useTestKeyOnHost();
 
   const [generateOpen, setGenerateOpen] = useState(false);
   const [name, setName] = useState("");
@@ -27,6 +29,15 @@ export function KeysPage() {
   const [hostIds, setHostIds] = useState<ReadonlySet<string>>(new Set());
   const [installError, setInstallError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
+
+  const [deleting, setDeleting] = useState<LocalSshKey | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  const [testing, setTesting] = useState<LocalSshKey | null>(null);
+  const [testHostId, setTestHostId] = useState("");
+  const [testResult, setTestResult] = useState<{ tone: "ok" | "error"; message: string } | null>(
+    null,
+  );
 
   const hostList = useMemo(() => hosts.data ?? [], [hosts.data]);
 
@@ -87,6 +98,35 @@ export function KeysPage() {
     }
   }
 
+  function openTest(key: LocalSshKey) {
+    setTesting(key);
+    setTestHostId(hostList[0]?.id ?? "");
+    setTestResult(null);
+  }
+
+  async function runTest() {
+    if (!testing || !testHostId) return;
+    setTestResult(null);
+    try {
+      const check = await testKey.mutateAsync({ hostId: testHostId, keyName: testing.name });
+      setTestResult({ tone: "ok", message: `Conexão ok · ${check.latency_ms} ms` });
+    } catch (err) {
+      setTestResult({ tone: "error", message: errorMessage(err) });
+    }
+  }
+
+  async function confirmDelete() {
+    if (!deleting) return;
+    setDeleteError(null);
+    try {
+      await deleteKey.mutateAsync(deleting.name);
+      setFeedback(`Chave ${deleting.name} removida de ~/.ssh.`);
+      setDeleting(null);
+    } catch (err) {
+      setDeleteError(errorMessage(err));
+    }
+  }
+
   return (
     <section className={styles.page}>
       <header className={styles.header}>
@@ -129,31 +169,58 @@ export function KeysPage() {
       )}
 
       <div className={styles.list}>
-        {keys.data?.map((key) => (
-          <article key={key.name} className={styles.keyCard}>
-            <span className={styles.keyIcon}>
-              <KeyRound size={16} aria-hidden="true" />
-            </span>
-            <div className={styles.keyMain}>
-              <div className={styles.keyTitle}>
-                <span className={styles.keyName}>{key.name}</span>
-                {key.comment && <Badge>{key.comment}</Badge>}
+        {keys.data?.map((key) => {
+          const inUse = hostList.filter((host) =>
+            host.identity_files.some((path) => path.split("/").pop() === key.name),
+          ).length;
+          return (
+            <article key={key.name} className={styles.keyCard}>
+              <span className={styles.keyIcon}>
+                <KeyRound size={16} aria-hidden="true" />
+              </span>
+              <div className={styles.keyMain}>
+                <div className={styles.keyTitle}>
+                  <span className={styles.keyName}>{key.name}</span>
+                  {key.comment && <Badge>{key.comment}</Badge>}
+                  {inUse > 0 && <Badge tone="warning">em uso por {inUse}</Badge>}
+                </div>
+                <span className={styles.fingerprint}>{key.fingerprint}</span>
+                <span className={styles.publicKey}>{key.public_key}</span>
               </div>
-              <span className={styles.fingerprint}>{key.fingerprint}</span>
-              <span className={styles.publicKey}>{key.public_key}</span>
-            </div>
-            <div className={styles.actions}>
-              <Button size="sm" variant="ghost" onClick={() => void copy(key)}>
-                <Copy size={13} aria-hidden="true" />
-                Copiar
-              </Button>
-              <Button size="sm" onClick={() => openInstall(key)}>
-                <Server size={13} aria-hidden="true" />
-                Instalar
-              </Button>
-            </div>
-          </article>
-        ))}
+              <div className={styles.actions}>
+                <Button size="sm" variant="ghost" onClick={() => void copy(key)}>
+                  <Copy size={13} aria-hidden="true" />
+                  Copiar
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => openTest(key)}
+                  disabled={hostList.length === 0}
+                >
+                  <Zap size={13} aria-hidden="true" />
+                  Testar
+                </Button>
+                <Button size="sm" onClick={() => openInstall(key)}>
+                  <Server size={13} aria-hidden="true" />
+                  Instalar
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  aria-label={`Excluir ${key.name}`}
+                  title="Excluir chave"
+                  onClick={() => {
+                    setDeleteError(null);
+                    setDeleting(key);
+                  }}
+                >
+                  <Trash2 size={13} aria-hidden="true" />
+                </Button>
+              </div>
+            </article>
+          );
+        })}
       </div>
 
       <Dialog
@@ -239,6 +306,82 @@ export function KeysPage() {
           {hostList.length === 0 && <p className={styles.muted}>Nenhuma máquina registrada.</p>}
         </div>
         {installError && <p className={styles.errorText}>{installError}</p>}
+      </Dialog>
+
+      <Dialog
+        open={testing !== null}
+        onOpenChange={(open) => {
+          if (!open) setTesting(null);
+        }}
+        title={`Testar ${testing?.name ?? ""}`}
+        description="Abre uma conexão SSH usando somente esta chave."
+        size="sm"
+        footer={
+          <>
+            <Button onClick={() => setTesting(null)} disabled={testKey.isPending}>
+              Fechar
+            </Button>
+            <Button
+              variant="primary"
+              onClick={() => void runTest()}
+              loading={testKey.isPending}
+              disabled={!testHostId}
+            >
+              Testar conexão
+            </Button>
+          </>
+        }
+      >
+        <Field label="Máquina" htmlFor="test-host">
+          <Select
+            id="test-host"
+            value={testHostId}
+            onChange={(event) => {
+              setTestHostId(event.target.value);
+              setTestResult(null);
+            }}
+          >
+            {hostList.map((host) => (
+              <option key={host.id} value={host.id}>
+                {host.label} · {host.username}@{host.hostname}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        {testResult && (
+          <p
+            className={testResult.tone === "ok" ? styles.testOk : styles.errorText}
+            role="status"
+          >
+            {testResult.message}
+          </p>
+        )}
+      </Dialog>
+
+      <Dialog
+        open={deleting !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleting(null);
+        }}
+        title="Excluir chave"
+        description={deleting ? `Remove ${deleting.name} e ${deleting.name}.pub de ~/.ssh.` : undefined}
+        size="sm"
+        footer={
+          <>
+            <Button onClick={() => setDeleting(null)} disabled={deleteKey.isPending}>
+              Cancelar
+            </Button>
+            <Button variant="danger" onClick={() => void confirmDelete()} loading={deleteKey.isPending}>
+              Excluir
+            </Button>
+          </>
+        }
+      >
+        <p className={styles.muted}>
+          Chaves em uso por alguma máquina não podem ser excluídas. Essa ação não pode ser
+          desfeita.
+        </p>
+        {deleteError && <p className={styles.errorText}>{deleteError}</p>}
       </Dialog>
     </section>
   );
