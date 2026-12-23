@@ -5,6 +5,7 @@
 
 pub mod error;
 pub mod inventory;
+pub mod keys;
 pub mod ssh;
 pub mod ssh_config;
 pub mod system_users;

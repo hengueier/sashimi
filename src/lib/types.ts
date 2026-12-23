@@ -85,3 +85,13 @@ export interface RemoteJob {
   next_run: string | null;
   last_result: string | null;
 }
+
+/** A key pair available in the user's ~/.ssh. */
+export interface LocalSshKey {
+  name: string;
+  private_path: string;
+  public_path: string;
+  public_key: string;
+  fingerprint: string;
+  comment: string;
+}

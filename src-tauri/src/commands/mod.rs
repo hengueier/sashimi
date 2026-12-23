@@ -1,5 +1,6 @@
 pub mod credentials;
 pub mod inventory;
+pub mod keys;
 pub mod remote;
 pub mod runner;
 pub mod scheduler;

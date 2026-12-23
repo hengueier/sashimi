@@ -12,6 +12,9 @@ pub enum CoreError {
     #[error("io error: {0}")]
     Io(#[from] std::io::Error),
 
+    #[error("command failed: {0}")]
+    Command(String),
+
     #[error("invalid input: {0}")]
     Validation(String),
 
