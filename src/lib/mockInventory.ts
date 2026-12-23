@@ -184,6 +184,46 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       localStorage.removeItem(`cluster-buddy:demo-sudo:${String(args?.id)}`);
       return undefined as T;
 
+    case "list_system_users":
+      return {
+        users: [
+          {
+            name: "debian",
+            uid: 1000,
+            gid: 1000,
+            shell: "/bin/bash",
+            groups: ["debian", "sudo"],
+            in_sudo_group: true,
+            sudo_allowed: true,
+            sudo_nopasswd: false,
+            sudo_detail: "User debian may run the following commands on host:\n    (ALL : ALL) ALL",
+          },
+          {
+            name: "web",
+            uid: 1001,
+            gid: 1001,
+            shell: "/bin/zsh",
+            groups: ["web"],
+            in_sudo_group: false,
+            sudo_allowed: false,
+            sudo_nopasswd: false,
+            sudo_detail: null,
+          },
+          {
+            name: "git",
+            uid: 1002,
+            gid: 1002,
+            shell: "/usr/bin/git-shell",
+            groups: ["git"],
+            in_sudo_group: false,
+            sudo_allowed: true,
+            sudo_nopasswd: true,
+            sudo_detail: "User git may run the following commands on host:\n    (root) NOPASSWD: /usr/bin/git",
+          },
+        ],
+        sudo_status_error: null,
+      } as T;
+
     default:
       throw { message: `comando não suportado no modo demo: ${command}` };
   }
