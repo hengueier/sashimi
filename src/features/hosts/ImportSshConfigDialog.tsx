@@ -179,6 +179,11 @@ export function ImportSshConfigDialog({
             })}
           </div>
 
+          <p className={styles.hint}>
+            Resolvido como no OpenSSH: blocos por prefixo, curingas e Include. Blocos Match são
+            ignorados.
+          </p>
+
           {needsDefaultUser && (
             <Field
               label="Usuário padrão"

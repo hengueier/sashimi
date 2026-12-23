@@ -74,6 +74,13 @@
   line-height: 1.6;
 }
 
+.hint {
+  margin: 0 0 var(--cb-space-4);
+  color: var(--cb-text-faint);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
 .output {
   width: 100%;
   margin-bottom: var(--cb-space-4);

@@ -5,6 +5,7 @@ description = "Domain logic for Cluster Buddy (inventory, ssh, sudo, keys)"
 edition = "2021"
 
 [dependencies]
+glob = "0.3.4"
 rusqlite = { version = "0.44.0", features = ["bundled"] }
 russh = "0.67.1"
 serde = { version = "1.0.230", features = ["derive"] }
