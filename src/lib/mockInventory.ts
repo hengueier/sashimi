@@ -42,10 +42,19 @@ function validate(input: HostInput): void {
 }
 
 const SUDO_OVERRIDES_KEY = "cluster-buddy:demo-sudo-overrides";
+const TIMED_SUDO_KEY = "cluster-buddy:demo-timed-sudo";
 
 function readSudoOverrides(): Record<string, boolean> {
   try {
     return JSON.parse(localStorage.getItem(SUDO_OVERRIDES_KEY) ?? "{}") as Record<string, boolean>;
+  } catch {
+    return {};
+  }
+}
+
+function readTimedSudo(): Record<string, number> {
+  try {
+    return JSON.parse(localStorage.getItem(TIMED_SUDO_KEY) ?? "{}") as Record<string, number>;
   } catch {
     return {};
   }
@@ -244,6 +253,33 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       const overrides = readSudoOverrides();
       overrides[String(args?.username)] = Boolean(args?.enabled);
       localStorage.setItem(SUDO_OVERRIDES_KEY, JSON.stringify(overrides));
+      return undefined as T;
+    }
+
+    case "list_timed_sudo": {
+      const now = Date.now();
+      const grants = Object.entries(readTimedSudo())
+        .filter(([, expiresAt]) => expiresAt > now)
+        .map(([username, expiresAt]) => ({
+          username,
+          active: true,
+          remaining_seconds: Math.round((expiresAt - now) / 1000),
+          expires_at: new Date(expiresAt).toISOString(),
+        }));
+      return grants as T;
+    }
+
+    case "grant_timed_sudo": {
+      const stored = readTimedSudo();
+      stored[String(args?.username)] = Date.now() + Number(args?.minutes ?? 0) * 60_000;
+      localStorage.setItem(TIMED_SUDO_KEY, JSON.stringify(stored));
+      return undefined as T;
+    }
+
+    case "cancel_timed_sudo": {
+      const stored = readTimedSudo();
+      delete stored[String(args?.username)];
+      localStorage.setItem(TIMED_SUDO_KEY, JSON.stringify(stored));
       return undefined as T;
     }
 
