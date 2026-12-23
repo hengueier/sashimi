@@ -118,3 +118,16 @@ export interface AuditEvent {
   detail: string | null;
   created_at: string;
 }
+
+/** One entry of a remote directory listing. */
+export interface RemoteFile {
+  name: string;
+  path: string;
+  kind: string;
+  size: number;
+}
+
+export interface RemoteDir {
+  path: string;
+  entries: RemoteFile[];
+}

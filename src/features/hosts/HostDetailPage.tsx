@@ -3,15 +3,17 @@ import { ChevronLeft, KeyRound } from "lucide-react";
 import { Badge } from "@/ui/Badge/Badge";
 import type { Host } from "@/lib/types";
 import { HostSchedulesTab } from "./HostSchedulesTab";
+import { HostFilesTab } from "./HostFilesTab";
 import { HostUsersTab } from "./HostUsersTab";
 import { CredentialCard } from "./CredentialCard";
 import styles from "./HostDetailPage.module.scss";
 
-type Tab = "overview" | "users" | "schedules";
+type Tab = "overview" | "users" | "files" | "schedules";
 
 const tabs: { id: Tab; label: string }[] = [
   { id: "overview", label: "Visão geral" },
   { id: "users", label: "Usuários" },
+  { id: "files", label: "Arquivos" },
   { id: "schedules", label: "Agendamentos" },
 ];
 
@@ -156,6 +158,12 @@ export function HostDetailPage({ host, onBack }: HostDetailPageProps) {
       {tab === "users" && (
         <div className={styles.panel}>
           <HostUsersTab hostId={host.id} hostUsername={host.username} />
+        </div>
+      )}
+
+      {tab === "files" && (
+        <div className={styles.panel}>
+          <HostFilesTab hostId={host.id} />
         </div>
       )}
 
