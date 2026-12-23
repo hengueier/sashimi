@@ -1,4 +1,5 @@
 pub mod inventory;
+pub mod ssh;
 pub mod ssh_config;
 
 use serde::Serialize;
