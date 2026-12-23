@@ -1,0 +1,56 @@
+:root {
+  color-scheme: dark;
+
+  // Palette - operator console
+  --cb-bg: #0e1113;
+  --cb-surface: #14181b;
+  --cb-surface-raised: #1a1f23;
+  --cb-border: #262d33;
+  --cb-border-strong: #333c44;
+  --cb-text: #e6e9ec;
+  --cb-text-muted: #9aa5ad;
+  --cb-text-faint: #6b7680;
+  --cb-accent: #4cc2a4;
+  --cb-accent-strong: #63dabc;
+  --cb-danger: #e05d5d;
+  --cb-warning: #d9a441;
+  --cb-success: #4caf6e;
+  --cb-info: #5b9dd9;
+
+  // Typography
+  --cb-font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --cb-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
+
+  // Geometry
+  --cb-radius-sm: 4px;
+  --cb-radius-md: 6px;
+  --cb-radius-lg: 10px;
+  --cb-space-1: 4px;
+  --cb-space-2: 8px;
+  --cb-space-3: 12px;
+  --cb-space-4: 16px;
+  --cb-space-5: 24px;
+  --cb-space-6: 32px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--cb-bg);
+  color: var(--cb-text);
+  font-family: var(--cb-font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
