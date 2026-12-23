@@ -15,6 +15,9 @@ pub enum CoreError {
     #[error("command failed: {0}")]
     Command(String),
 
+    #[error("sftp error: {0}")]
+    Sftp(String),
+
     #[error("invalid input: {0}")]
     Validation(String),
 
