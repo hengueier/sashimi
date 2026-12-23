@@ -1,3 +1,4 @@
+pub mod credentials;
 pub mod inventory;
 pub mod runner;
 pub mod ssh;

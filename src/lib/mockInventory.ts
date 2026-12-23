@@ -173,6 +173,17 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       } as T;
     }
 
+    case "has_sudo_password":
+      return (localStorage.getItem(`cluster-buddy:demo-sudo:${String(args?.id)}`) !== null) as T;
+
+    case "set_sudo_password":
+      localStorage.setItem(`cluster-buddy:demo-sudo:${String(args?.id)}`, "demo");
+      return undefined as T;
+
+    case "clear_sudo_password":
+      localStorage.removeItem(`cluster-buddy:demo-sudo:${String(args?.id)}`);
+      return undefined as T;
+
     default:
       throw { message: `comando não suportado no modo demo: ${command}` };
   }

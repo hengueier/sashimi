@@ -206,6 +206,7 @@ async fn run_on_host(
         &target,
         &auth,
         &command,
+        None,
         &mut cancel,
         move |stream, data| {
             let already = emitted_for_chunks.fetch_add(data.len(), Ordering::Relaxed);
