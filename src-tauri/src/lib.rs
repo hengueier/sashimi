@@ -1,11 +1,19 @@
 mod commands;
 
+use std::{
+    collections::HashMap,
+    sync::{Arc, Mutex},
+};
+
 use cluster_buddy_core::Inventory;
 use tauri::Manager;
+use tokio::sync::watch;
 
 /// Shared state available to IPC commands.
 pub struct AppState {
     pub inventory: Inventory,
+    /// Cancellation senders for command runs in progress, keyed by run id.
+    pub runs: Arc<Mutex<HashMap<String, watch::Sender<bool>>>>,
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -14,7 +22,10 @@ pub fn run() {
         .setup(|app| {
             let data_dir = app.path().app_data_dir()?;
             let inventory = Inventory::open(data_dir.join("cluster-buddy.db"))?;
-            app.manage(AppState { inventory });
+            app.manage(AppState {
+                inventory,
+                runs: Arc::new(Mutex::new(HashMap::new())),
+            });
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -25,6 +36,8 @@ pub fn run() {
             commands::inventory::delete_host,
             commands::inventory::delete_hosts,
             commands::ssh::check_host,
+            commands::runner::start_command_run,
+            commands::runner::cancel_command_run,
             commands::ssh_config::read_ssh_config,
             commands::ssh_config::export_ssh_config,
             commands::ssh_config::save_ssh_config_export,
