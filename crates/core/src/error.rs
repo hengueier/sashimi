@@ -1,0 +1,31 @@
+use std::sync::PoisonError;
+
+/// Errors raised by the domain layer.
+#[derive(Debug, thiserror::Error)]
+pub enum CoreError {
+    #[error("database error: {0}")]
+    Database(#[from] rusqlite::Error),
+
+    #[error("serialization error: {0}")]
+    Serialization(#[from] serde_json::Error),
+
+    #[error("io error: {0}")]
+    Io(#[from] std::io::Error),
+
+    #[error("invalid input: {0}")]
+    Validation(String),
+
+    #[error("host not found: {0}")]
+    NotFound(String),
+
+    #[error("internal lock poisoned")]
+    LockPoisoned,
+}
+
+impl<T> From<PoisonError<T>> for CoreError {
+    fn from(_: PoisonError<T>) -> Self {
+        CoreError::LockPoisoned
+    }
+}
+
+pub type Result<T> = std::result::Result<T, CoreError>;
