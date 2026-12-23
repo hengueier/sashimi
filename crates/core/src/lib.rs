@@ -5,6 +5,7 @@
 
 pub mod error;
 pub mod inventory;
+pub mod ssh;
 pub mod ssh_config;
 
 pub use error::{CoreError, Result};

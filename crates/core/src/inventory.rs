@@ -211,6 +211,21 @@ impl Inventory {
         Ok(())
     }
 
+    /// Pins the host key on first contact and records the last successful connection.
+    pub fn record_connection(&self, id: &str, host_key_fingerprint: &str) -> Result<()> {
+        let conn = self.lock()?;
+        let changed = conn.execute(
+            "UPDATE hosts SET host_key_fingerprint = COALESCE(host_key_fingerprint, ?1), \
+             last_seen_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), \
+             updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?2",
+            params![host_key_fingerprint, id],
+        )?;
+        if changed == 0 {
+            return Err(CoreError::NotFound(id.to_string()));
+        }
+        Ok(())
+    }
+
     fn get(&self, conn: &Connection, id: &str) -> Result<Host> {
         conn.query_row(
             &format!("SELECT {HOST_COLUMNS} FROM hosts WHERE id = ?1"),
@@ -421,6 +436,31 @@ mod tests {
                 Err(CoreError::Validation(_))
             ));
         }
+    }
+
+    #[test]
+    fn records_connection_and_pins_first_fingerprint() {
+        let inventory = Inventory::open_in_memory().unwrap();
+        let host = inventory.create_host(sample()).unwrap();
+        assert!(host.host_key_fingerprint.is_none());
+
+        inventory.record_connection(&host.id, "SHA256:aaa").unwrap();
+        let pinned = inventory.get_host(&host.id).unwrap();
+        assert_eq!(pinned.host_key_fingerprint.as_deref(), Some("SHA256:aaa"));
+        assert!(pinned.last_seen_at.is_some());
+
+        // A later fingerprint never overwrites the pinned one.
+        inventory.record_connection(&host.id, "SHA256:bbb").unwrap();
+        let still_pinned = inventory.get_host(&host.id).unwrap();
+        assert_eq!(
+            still_pinned.host_key_fingerprint.as_deref(),
+            Some("SHA256:aaa")
+        );
+
+        assert!(matches!(
+            inventory.record_connection("missing", "SHA256:ccc"),
+            Err(CoreError::NotFound(_))
+        ));
     }
 
     #[test]
