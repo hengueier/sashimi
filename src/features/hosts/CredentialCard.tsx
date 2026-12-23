@@ -6,13 +6,32 @@ import { Dialog } from "@/ui/Dialog/Dialog";
 import { Field } from "@/ui/Field/Field";
 import { Input } from "@/ui/Input/Input";
 import { errorMessage, ipc } from "@/lib/ipc";
-import styles from "./SudoCredentialCard.module.scss";
+import styles from "./CredentialCard.module.scss";
 
-interface SudoCredentialCardProps {
+interface CredentialCardProps {
   hostId: string;
+  title: string;
+  missingText: string;
+  dialogTitle: string;
+  dialogDescription: string;
+  passwordHint: string;
+  hasCommand: string;
+  setCommand: string;
+  clearCommand: string;
 }
 
-export function SudoCredentialCard({ hostId }: SudoCredentialCardProps) {
+/** Keyring-backed secret for a host (sudo password, SSH password...). */
+export function CredentialCard({
+  hostId,
+  title,
+  missingText,
+  dialogTitle,
+  dialogDescription,
+  passwordHint,
+  hasCommand,
+  setCommand,
+  clearCommand,
+}: CredentialCardProps) {
   const [configured, setConfigured] = useState<boolean | null>(null);
   const [open, setOpen] = useState(false);
   const [password, setPassword] = useState("");
@@ -23,7 +42,7 @@ export function SudoCredentialCard({ hostId }: SudoCredentialCardProps) {
     let active = true;
     setConfigured(null);
     setError(null);
-    ipc<boolean>("has_sudo_password", { id: hostId })
+    ipc<boolean>(hasCommand, { id: hostId })
       .then((value) => {
         if (active) setConfigured(value);
       })
@@ -36,14 +55,14 @@ export function SudoCredentialCard({ hostId }: SudoCredentialCardProps) {
     return () => {
       active = false;
     };
-  }, [hostId]);
+  }, [hostId, hasCommand]);
 
   async function save() {
     if (!password) return;
     setSaving(true);
     setError(null);
     try {
-      await ipc<void>("set_sudo_password", { id: hostId, password });
+      await ipc<void>(setCommand, { id: hostId, password });
       setPassword("");
       setConfigured(true);
       setOpen(false);
@@ -57,7 +76,7 @@ export function SudoCredentialCard({ hostId }: SudoCredentialCardProps) {
   async function clear() {
     setError(null);
     try {
-      await ipc<void>("clear_sudo_password", { id: hostId });
+      await ipc<void>(clearCommand, { id: hostId });
       setConfigured(false);
     } catch (err) {
       setError(errorMessage(err));
@@ -69,14 +88,14 @@ export function SudoCredentialCard({ hostId }: SudoCredentialCardProps) {
       <div className={styles.info}>
         <span className={styles.label}>
           <KeyRound size={12} aria-hidden="true" />
-          Credencial sudo
+          {title}
         </span>
         <span className={styles.status}>
           {configured === null
             ? "verificando..."
             : configured
               ? "Senha armazenada no keyring do sistema"
-              : "Nenhuma senha configurada"}
+              : missingText}
         </span>
         {error && <span className={styles.error}>{error}</span>}
       </div>
@@ -100,7 +119,7 @@ export function SudoCredentialCard({ hostId }: SudoCredentialCardProps) {
             size="sm"
             variant="ghost"
             onClick={() => void clear()}
-            aria-label="Remover senha sudo"
+            aria-label={`Remover ${title.toLowerCase()}`}
           >
             <Trash2 size={13} aria-hidden="true" />
           </Button>
@@ -110,8 +129,8 @@ export function SudoCredentialCard({ hostId }: SudoCredentialCardProps) {
       <Dialog
         open={open}
         onOpenChange={setOpen}
-        title="Credencial sudo"
-        description="Senha usada para operações privilegiadas nesta máquina."
+        title={dialogTitle}
+        description={dialogDescription}
         size="sm"
         footer={
           <>
@@ -129,13 +148,9 @@ export function SudoCredentialCard({ hostId }: SudoCredentialCardProps) {
           </>
         }
       >
-        <Field
-          label="Senha"
-          htmlFor="sudo-password"
-          hint="Armazenada apenas no keyring do sistema, nunca no banco."
-        >
+        <Field label="Senha" htmlFor="credential-password" hint={passwordHint}>
           <Input
-            id="sudo-password"
+            id="credential-password"
             type="password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}

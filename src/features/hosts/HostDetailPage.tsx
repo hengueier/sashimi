@@ -4,7 +4,7 @@ import { Badge } from "@/ui/Badge/Badge";
 import type { Host } from "@/lib/types";
 import { HostSchedulesTab } from "./HostSchedulesTab";
 import { HostUsersTab } from "./HostUsersTab";
-import { SudoCredentialCard } from "./SudoCredentialCard";
+import { CredentialCard } from "./CredentialCard";
 import styles from "./HostDetailPage.module.scss";
 
 type Tab = "overview" | "users" | "schedules";
@@ -118,7 +118,31 @@ export function HostDetailPage({ host, onBack }: HostDetailPageProps) {
             <Field label="Cadastrada em" value={new Date(host.created_at).toLocaleString("pt-BR")} />
           </dl>
 
-          <SudoCredentialCard hostId={host.id} />
+          <CredentialCard
+            hostId={host.id}
+            title="Credencial sudo"
+            missingText="Nenhuma senha de sudo configurada"
+            dialogTitle="Credencial sudo"
+            dialogDescription="Senha usada para operações privilegiadas nesta máquina."
+            passwordHint="Armazenada apenas no keyring do sistema, nunca no banco."
+            hasCommand="has_sudo_password"
+            setCommand="set_sudo_password"
+            clearCommand="clear_sudo_password"
+          />
+
+          {host.auth_method === "password" && (
+            <CredentialCard
+              hostId={host.id}
+              title="Senha SSH"
+              missingText="Nenhuma senha SSH configurada"
+              dialogTitle="Senha SSH"
+              dialogDescription="Senha usada para autenticar a conexão com esta máquina."
+              passwordHint="Armazenada apenas no keyring do sistema, nunca no banco."
+              hasCommand="has_ssh_password"
+              setCommand="set_ssh_password"
+              clearCommand="clear_ssh_password"
+            />
+          )}
 
           {host.notes && (
             <div className={styles.notes}>

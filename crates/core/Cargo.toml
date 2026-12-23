@@ -13,3 +13,4 @@ serde_json = "1.0.157"
 thiserror = "2.0.24"
 tokio = { version = "1.55.0", features = ["rt", "macros", "time", "net", "sync"] }
 uuid = { version = "1.30.0", features = ["v4"] }
+zeroize = "1.9.2"
