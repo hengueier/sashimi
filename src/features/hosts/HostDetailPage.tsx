@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from "react";
-import { CalendarClock, ChevronLeft, KeyRound } from "lucide-react";
+import { ChevronLeft, KeyRound } from "lucide-react";
 import { Badge } from "@/ui/Badge/Badge";
-import { EmptyState } from "@/ui/EmptyState/EmptyState";
 import type { Host } from "@/lib/types";
+import { HostSchedulesTab } from "./HostSchedulesTab";
 import { HostUsersTab } from "./HostUsersTab";
 import { SudoCredentialCard } from "./SudoCredentialCard";
 import styles from "./HostDetailPage.module.scss";
@@ -137,11 +137,7 @@ export function HostDetailPage({ host, onBack }: HostDetailPageProps) {
 
       {tab === "schedules" && (
         <div className={styles.panel}>
-          <EmptyState
-            icon={CalendarClock}
-            title="Agendamentos"
-            description="Comandos agendados executam na máquina remota, mesmo com o app fechado."
-          />
+          <HostSchedulesTab hostId={host.id} />
         </div>
       )}
     </section>

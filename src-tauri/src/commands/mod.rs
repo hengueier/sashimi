@@ -2,6 +2,7 @@ pub mod credentials;
 pub mod inventory;
 pub mod remote;
 pub mod runner;
+pub mod scheduler;
 pub mod ssh;
 pub mod ssh_config;
 pub mod sudo;
