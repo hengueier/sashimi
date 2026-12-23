@@ -24,7 +24,7 @@ pub struct SshConfigEntry {
     pub hostname: Option<String>,
     pub user: Option<String>,
     pub port: Option<u16>,
-    pub identity_file: Option<String>,
+    pub identity_files: Vec<String>,
 }
 
 /// Parses OpenSSH config text. `Include` directives are ignored because there
@@ -65,7 +65,7 @@ pub fn render(hosts: &[Host]) -> String {
         if host.port != 22 {
             output.push_str(&format!("    Port {}\n", host.port));
         }
-        if let Some(identity_file) = &host.identity_file {
+        for identity_file in &host.identity_files {
             output.push_str(&format!("    IdentityFile {identity_file}\n"));
         }
     }
@@ -211,7 +211,7 @@ impl Parser {
         let mut hostname = None;
         let mut user = None;
         let mut port = None;
-        let mut identity_file = None;
+        let mut identity_files: Vec<String> = Vec::new();
 
         let mut apply = |key: &str, value: &str| match key {
             "hostname" if hostname.is_none() => hostname = Some(expand_tokens(value, alias)),
@@ -219,7 +219,11 @@ impl Parser {
             "port" if port.is_none() => {
                 port = value.parse::<u16>().ok().filter(|port| *port > 0);
             }
-            "identityfile" if identity_file.is_none() => identity_file = Some(value.to_string()),
+            // IdentityFile is additive in OpenSSH: every matching value is
+            // tried in order, so we collect instead of taking the first.
+            "identityfile" if !identity_files.iter().any(|existing| existing == value) => {
+                identity_files.push(value.to_string());
+            }
             _ => {}
         };
 
@@ -239,7 +243,7 @@ impl Parser {
             hostname,
             user,
             port,
-            identity_file,
+            identity_files,
         }
     }
 }
@@ -392,7 +396,7 @@ mod tests {
             username: username.to_string(),
             auth_method: AuthMethod::Key,
             key_id: None,
-            identity_file: None,
+            identity_files: Vec::new(),
             tags: Vec::new(),
             notes: String::new(),
             host_key_fingerprint: None,
@@ -430,8 +434,8 @@ Host *
         assert_eq!(entries[0].user.as_deref(), Some("deploy"));
         assert_eq!(entries[0].port, Some(2222));
         assert_eq!(
-            entries[0].identity_file.as_deref(),
-            Some("~/.ssh/id_ed25519")
+            entries[0].identity_files,
+            vec!["~/.ssh/id_ed25519".to_string()]
         );
         assert_eq!(entries[1].alias, "web-01.local");
         assert_eq!(entries[1].hostname.as_deref(), Some("10.0.0.10"));
@@ -478,21 +482,44 @@ Host staging-web
         let find = |alias: &str| entries.iter().find(|entry| entry.alias == alias).unwrap();
 
         assert_eq!(find("prod-web").user.as_deref(), Some("deploy"));
-        assert_eq!(
-            find("prod-web").identity_file.as_deref(),
-            Some("~/.ssh/prod_key")
-        );
+        assert_eq!(find("prod-web").identity_files, vec!["~/.ssh/prod_key"]);
         // First value wins: the prefix block above shadows the specific User.
         assert_eq!(find("prod-db").user.as_deref(), Some("deploy"));
+        assert_eq!(find("prod-db").identity_files, vec!["~/.ssh/prod_key"]);
         assert_eq!(
-            find("prod-db").identity_file.as_deref(),
-            Some("~/.ssh/prod_key")
-        );
-        assert_eq!(
-            find("staging-web").identity_file.as_deref(),
-            Some("~/.ssh/staging_key")
+            find("staging-web").identity_files,
+            vec!["~/.ssh/staging_key"]
         );
         assert_eq!(find("staging-web").user, None);
+    }
+
+    #[test]
+    fn accumulates_multiple_identity_files_in_order() {
+        // IdentityFile is additive in OpenSSH: every matching key is tried in
+        // order, unlike User/Port where the first value wins.
+        let config = r#"
+Host srv-*
+    IdentityFile ~/.ssh/private
+
+Host srv-web
+    IdentityFile ~/.ssh/id_ed25519
+    IdentityFile ~/.ssh/private
+
+Host srv-db
+    IdentityFile ~/.ssh/db_key
+"#;
+
+        let entries = parse(config);
+        let find = |alias: &str| entries.iter().find(|entry| entry.alias == alias).unwrap();
+
+        assert_eq!(
+            find("srv-web").identity_files,
+            vec!["~/.ssh/private", "~/.ssh/id_ed25519"]
+        );
+        assert_eq!(
+            find("srv-db").identity_files,
+            vec!["~/.ssh/private", "~/.ssh/db_key"]
+        );
     }
 
     #[test]
@@ -602,10 +629,7 @@ Match host real
         assert_eq!(entries.len(), 2);
         assert_eq!(find("main").port, Some(2222));
         assert_eq!(find("prod-web").user.as_deref(), Some("deploy"));
-        assert_eq!(
-            find("prod-web").identity_file.as_deref(),
-            Some("~/.ssh/prod_key")
-        );
+        assert_eq!(find("prod-web").identity_files, vec!["~/.ssh/prod_key"]);
         assert_eq!(find("prod-web").port, Some(2222));
 
         std::fs::remove_dir_all(root).unwrap();
@@ -617,7 +641,7 @@ Match host real
             host("web-01", "10.0.0.10", "deploy", 22),
             host("web-01", "10.0.0.11", "deploy", 2222),
         ];
-        hosts[0].identity_file = Some("~/.ssh/id_ed25519".to_string());
+        hosts[0].identity_files = vec!["~/.ssh/id_ed25519".to_string()];
 
         let rendered = render(&hosts);
 

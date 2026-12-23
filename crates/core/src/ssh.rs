@@ -38,9 +38,10 @@ pub enum SshAuth {
     /// Use the keys loaded in the running ssh-agent.
     #[default]
     Agent,
-    /// Use a private key file on disk (optionally passphrase protected).
-    KeyFile {
-        path: PathBuf,
+    /// Try each private key file in order (optionally passphrase protected),
+    /// mirroring OpenSSH's additive `IdentityFile`.
+    KeyFiles {
+        paths: Vec<PathBuf>,
         passphrase: Option<String>,
     },
     /// Use password authentication.
@@ -51,9 +52,9 @@ impl fmt::Debug for SshAuth {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             SshAuth::Agent => f.write_str("SshAuth::Agent"),
-            SshAuth::KeyFile { path, passphrase } => f
-                .debug_struct("SshAuth::KeyFile")
-                .field("path", path)
+            SshAuth::KeyFiles { paths, passphrase } => f
+                .debug_struct("SshAuth::KeyFiles")
+                .field("paths", paths)
                 .field("passphrase", &passphrase.as_ref().map(|_| "<redacted>"))
                 .finish(),
             SshAuth::Password { .. } => f.write_str("SshAuth::Password(<redacted>)"),
@@ -134,26 +135,46 @@ async fn authenticate(
 ) -> Result<()> {
     match auth {
         SshAuth::Agent => authenticate_agent(session, target).await,
-        SshAuth::KeyFile { path, passphrase } => {
-            let key = russh::keys::load_secret_key(path, passphrase.as_deref()).map_err(|err| {
-                CoreError::Ssh(format!("falha ao carregar chave {}: {err}", path.display()))
-            })?;
+        SshAuth::KeyFiles { paths, passphrase } => {
             let hash_alg = session
                 .best_supported_rsa_hash()
                 .await
                 .map_err(|err| CoreError::Ssh(err.to_string()))?
                 .flatten();
-            let result = session
-                .authenticate_publickey(
-                    target.username,
-                    PrivateKeyWithHashAlg::new(Arc::new(key), hash_alg),
-                )
-                .await
-                .map_err(|err| CoreError::Ssh(err.to_string()))?;
-            if result.success() {
-                Ok(())
-            } else {
+            let mut load_errors: Vec<String> = Vec::new();
+            let mut attempted = false;
+
+            for path in paths {
+                let key = match russh::keys::load_secret_key(path, passphrase.as_deref()) {
+                    Ok(key) => key,
+                    Err(err) => {
+                        load_errors
+                            .push(format!("falha ao carregar chave {}: {err}", path.display()));
+                        continue;
+                    }
+                };
+
+                attempted = true;
+                match session
+                    .authenticate_publickey(
+                        target.username,
+                        PrivateKeyWithHashAlg::new(Arc::new(key), hash_alg),
+                    )
+                    .await
+                {
+                    Ok(result) if result.success() => return Ok(()),
+                    Ok(_) => {}
+                    Err(err) => load_errors.push(format!(
+                        "falha na autenticação com {}: {err}",
+                        path.display()
+                    )),
+                }
+            }
+
+            if attempted {
                 Err(authentication_failed(target))
+            } else {
+                Err(CoreError::Ssh(load_errors.join("; ")))
             }
         }
         SshAuth::Password { password } => {

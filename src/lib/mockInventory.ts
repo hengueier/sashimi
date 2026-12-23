@@ -134,14 +134,14 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
             hostname: "192.168.0.10",
             user: "deploy",
             port: 22,
-            identity_file: "~/.ssh/id_ed25519",
+            identity_files: ["~/.ssh/id_ed25519"],
           },
           {
             alias: "db-demo",
             hostname: "192.168.0.20",
             user: "admin",
             port: 2222,
-            identity_file: null,
+            identity_files: [],
           },
         ],
       } as T;
