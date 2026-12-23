@@ -1,9 +1,11 @@
+import { AppShell } from "./components/AppShell";
+import { HostsPage } from "./features/hosts/HostsPage";
+
 function App() {
   return (
-    <main>
-      <h1>Cluster Buddy</h1>
-      <p>Seu console de administração de máquinas.</p>
-    </main>
+    <AppShell>
+      <HostsPage />
+    </AppShell>
   );
 }
 

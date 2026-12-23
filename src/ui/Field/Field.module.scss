@@ -1,0 +1,22 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--cb-text-muted);
+  letter-spacing: 0.01em;
+}
+
+.hint {
+  font-size: 11px;
+  color: var(--cb-text-faint);
+}
+
+.error {
+  font-size: 11px;
+  color: var(--cb-danger);
+}

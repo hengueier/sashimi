@@ -31,6 +31,10 @@
   --cb-space-4: 16px;
   --cb-space-5: 24px;
   --cb-space-6: 32px;
+
+  // Elevation and focus
+  --cb-focus-ring: 0 0 0 3px color-mix(in srgb, var(--cb-accent) 30%, transparent);
+  --cb-shadow-lg: 0 24px 48px rgba(0, 0, 0, 0.45);
 }
 
 *,
@@ -53,4 +57,23 @@ body {
   font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--cb-accent) 30%, transparent);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--cb-border-strong);
+  border: 2px solid var(--cb-bg);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
 }
