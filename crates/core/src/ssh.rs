@@ -15,8 +15,10 @@ use russh::{
     keys::{
         agent::client::AgentClient, ssh_key::HashAlg, PrivateKeyWithHashAlg, PublicKeyOrCertificate,
     },
+    ChannelMsg, Disconnect,
 };
 use serde::{Deserialize, Serialize};
+use tokio::sync::watch;
 
 use crate::error::{CoreError, Result};
 
@@ -69,48 +71,30 @@ pub struct ConnectionCheck {
     pub latency_ms: u64,
 }
 
+/// Which stream a remote command wrote to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CommandStream {
+    Stdout,
+    Stderr,
+}
+
+/// Final state of a remote command.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CommandResult {
+    pub exit_code: Option<u32>,
+    pub duration_ms: u64,
+}
+
 /// Opens an SSH session, authenticates and reports latency plus the server's
 /// host key fingerprint. Host keys are trusted on first use and must match
 /// `target.known_host_fingerprint` afterwards.
 pub async fn check_connection(target: &SshTarget<'_>, auth: &SshAuth) -> Result<ConnectionCheck> {
     let started = Instant::now();
-    let observed = Arc::new(Mutex::new(None::<String>));
-    let handler = HostKeyHandler {
-        known: target.known_host_fingerprint.map(str::to_string),
-        observed: Arc::clone(&observed),
-    };
-    let mut config = client::Config::default();
-    config.inactivity_timeout = Some(INACTIVITY_TIMEOUT);
-    let config = Arc::new(config);
-
     let operation = async {
-        let mut session =
-            match client::connect(config, (target.hostname, target.port), handler).await {
-                Ok(session) => session,
-                Err(err) => {
-                    if let (Some(expected), Some(actual)) =
-                        (target.known_host_fingerprint, take_observed(&observed))
-                    {
-                        if expected != actual {
-                            return Err(CoreError::HostKeyMismatch {
-                                host: target.hostname.to_string(),
-                                expected: expected.to_string(),
-                                actual,
-                            });
-                        }
-                    }
-                    return Err(CoreError::Ssh(format!(
-                        "conexão com {} falhou: {err}",
-                        target.hostname
-                    )));
-                }
-            };
-
+        let (mut session, host_key_fingerprint) = connect(target, Some(INACTIVITY_TIMEOUT)).await?;
         authenticate(&mut session, target, auth).await?;
-
-        let host_key_fingerprint = take_observed(&observed).unwrap_or_default();
         let _ = session
-            .disconnect(russh::Disconnect::ByApplication, "", "pt-BR")
+            .disconnect(Disconnect::ByApplication, "", "pt-BR")
             .await;
 
         Ok(ConnectionCheck {
@@ -125,6 +109,101 @@ pub async fn check_connection(target: &SshTarget<'_>, auth: &SshAuth) -> Result<
             "tempo esgotado ao conectar em {}",
             target.hostname
         ))),
+    }
+}
+
+/// Streams the output of a remote command. Chunks are handed to `on_chunk` as
+/// they arrive; `cancel` is checked between messages and aborts the channel.
+pub async fn exec_command_streaming<F>(
+    target: &SshTarget<'_>,
+    auth: &SshAuth,
+    command: &str,
+    cancel: &mut watch::Receiver<bool>,
+    mut on_chunk: F,
+) -> Result<CommandResult>
+where
+    F: FnMut(CommandStream, &[u8]),
+{
+    let started = Instant::now();
+    let (mut session, _) = connect(target, None).await?;
+    authenticate(&mut session, target, auth).await?;
+
+    let mut channel = session
+        .channel_open_session()
+        .await
+        .map_err(|err| CoreError::Ssh(err.to_string()))?;
+    channel
+        .exec(true, command)
+        .await
+        .map_err(|err| CoreError::Ssh(err.to_string()))?;
+
+    let mut exit_code = None;
+    loop {
+        tokio::select! {
+            message = channel.wait() => {
+                let Some(message) = message else { break };
+                match message {
+                    ChannelMsg::Data { data } => on_chunk(CommandStream::Stdout, &data),
+                    ChannelMsg::ExtendedData { data, ext: 1 } => {
+                        on_chunk(CommandStream::Stderr, &data);
+                    }
+                    ChannelMsg::ExitStatus { exit_status } => exit_code = Some(exit_status),
+                    _ => {}
+                }
+            }
+            changed = cancel.changed() => {
+                if changed.is_err() || *cancel.borrow() {
+                    let _ = session
+                        .disconnect(Disconnect::ByApplication, "cancelada", "pt-BR")
+                        .await;
+                    return Err(CoreError::Ssh("execução cancelada".into()));
+                }
+            }
+        }
+    }
+
+    let _ = session
+        .disconnect(Disconnect::ByApplication, "", "pt-BR")
+        .await;
+
+    Ok(CommandResult {
+        exit_code,
+        duration_ms: started.elapsed().as_millis() as u64,
+    })
+}
+
+async fn connect(
+    target: &SshTarget<'_>,
+    inactivity_timeout: Option<Duration>,
+) -> Result<(client::Handle<HostKeyHandler>, String)> {
+    let observed = Arc::new(Mutex::new(None::<String>));
+    let handler = HostKeyHandler {
+        known: target.known_host_fingerprint.map(str::to_string),
+        observed: Arc::clone(&observed),
+    };
+    let mut config = client::Config::default();
+    config.inactivity_timeout = inactivity_timeout;
+    let config = Arc::new(config);
+
+    match client::connect(config, (target.hostname, target.port), handler).await {
+        Ok(session) => Ok((session, take_observed(&observed).unwrap_or_default())),
+        Err(err) => {
+            if let (Some(expected), Some(actual)) =
+                (target.known_host_fingerprint, take_observed(&observed))
+            {
+                if expected != actual {
+                    return Err(CoreError::HostKeyMismatch {
+                        host: target.hostname.to_string(),
+                        expected: expected.to_string(),
+                        actual,
+                    });
+                }
+            }
+            Err(CoreError::Ssh(format!(
+                "conexão com {} falhou: {err}",
+                target.hostname
+            )))
+        }
     }
 }
 
