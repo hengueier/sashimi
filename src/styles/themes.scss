@@ -1,0 +1,103 @@
+// Theme palettes. To add a theme: append an entry to $themes below and
+// register it in src/lib/themes.ts (id, label, mode).
+
+$themes: (
+  "sashimi": (
+    "mode": dark,
+    "bg": #0f1315,
+    "surface": #151a1d,
+    "surface-raised": #1c2327,
+    "border": #273034,
+    "border-strong": #354045,
+    "text": #ece6d8,
+    "text-muted": #a4a89f,
+    "text-faint": #6e746c,
+    "accent": #ef7566,
+    "accent-strong": #f78d80,
+    "accent-contrast": #1f0d09,
+    "danger": #e05d5d,
+    "warning": #d9a441,
+    "success": #86c56f,
+    "info": #6fa8d6,
+  ),
+  "uramaki": (
+    "mode": light,
+    "bg": #f6f3ec,
+    "surface": #ffffff,
+    "surface-raised": #f0ece3,
+    "border": #e2dccf,
+    "border-strong": #cfc7b6,
+    "text": #1c2220,
+    "text-muted": #5f6662,
+    "text-faint": #8b918b,
+    "accent": #c95443,
+    "accent-strong": #b34535,
+    "accent-contrast": #fff7f2,
+    "danger": #c04040,
+    "warning": #b07d1e,
+    "success": #4e8b3a,
+    "info": #3a73a8,
+  ),
+  "nori": (
+    "mode": dark,
+    "bg": #0c1210,
+    "surface": #111a16,
+    "surface-raised": #16221c,
+    "border": #223329,
+    "border-strong": #2f4638,
+    "text": #e3ece2,
+    "text-muted": #9aa89b,
+    "text-faint": #67766a,
+    "accent": #86c56f,
+    "accent-strong": #a0d88a,
+    "accent-contrast": #0e2010,
+    "danger": #e06b5d,
+    "warning": #d9b054,
+    "success": #86c56f,
+    "info": #6fa8d6,
+  ),
+  "gari": (
+    "mode": light,
+    "bg": #fbf3f2,
+    "surface": #ffffff,
+    "surface-raised": #f6e9e7,
+    "border": #ecd9d6,
+    "border-strong": #dcc0bb,
+    "text": #2a1e1d,
+    "text-muted": #6d5b58,
+    "text-faint": #98817d,
+    "accent": #cc5f73,
+    "accent-strong": #b54c60,
+    "accent-contrast": #fff6f7,
+    "danger": #c04040,
+    "warning": #b07d1e,
+    "success": #4e8b3a,
+    "info": #3a73a8,
+  ),
+);
+
+@mixin theme-vars($palette) {
+  @each $name, $value in $palette {
+    @if $name != "mode" {
+      --sashimi-#{$name}: #{$value};
+    }
+  }
+
+  @if map-get($palette, "mode") == light {
+    color-scheme: light;
+    --sashimi-shadow-lg: 0 24px 48px rgba(31, 24, 20, 0.18);
+  } @else {
+    color-scheme: dark;
+    --sashimi-shadow-lg: 0 24px 48px rgba(0, 0, 0, 0.45);
+  }
+}
+
+:root {
+  @include theme-vars(map-get($themes, "sashimi"));
+}
+
+@each $theme, $palette in $themes {
+  [data-theme="#{$theme}"] {
+    @include theme-vars($palette);
+  }
+}

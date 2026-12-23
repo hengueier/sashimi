@@ -1,22 +1,6 @@
+@use "./themes";
+
 :root {
-  color-scheme: dark;
-
-  // Palette - operator console
-  --sashimi-bg: #0e1113;
-  --sashimi-surface: #14181b;
-  --sashimi-surface-raised: #1a1f23;
-  --sashimi-border: #262d33;
-  --sashimi-border-strong: #333c44;
-  --sashimi-text: #e6e9ec;
-  --sashimi-text-muted: #9aa5ad;
-  --sashimi-text-faint: #6b7680;
-  --sashimi-accent: #4cc2a4;
-  --sashimi-accent-strong: #63dabc;
-  --sashimi-danger: #e05d5d;
-  --sashimi-warning: #d9a441;
-  --sashimi-success: #4caf6e;
-  --sashimi-info: #5b9dd9;
-
   // Typography
   --sashimi-font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
   --sashimi-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
@@ -32,9 +16,9 @@
   --sashimi-space-5: 24px;
   --sashimi-space-6: 32px;
 
-  // Elevation and focus
-  --sashimi-focus-ring: 0 0 0 3px color-mix(in srgb, var(--sashimi-accent) 30%, transparent);
-  --sashimi-shadow-lg: 0 24px 48px rgba(0, 0, 0, 0.45);
+  // Focus ring resolves against the active theme's accent.
+  --sashimi-focus-ring: 0 0 0 3px
+    color-mix(in srgb, var(--sashimi-accent) 30%, transparent);
 }
 
 *,
@@ -57,6 +41,9 @@ body {
   font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 }
 
 ::selection {

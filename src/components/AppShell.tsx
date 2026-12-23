@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
   FolderOpen,
   KeyRound,
@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import markUrl from "@/assets/sashimi-mark.svg";
 import { isTauri } from "@/lib/ipc";
+import { applyTheme, getStoredTheme, themes, type ThemeId } from "@/lib/themes";
 import styles from "./AppShell.module.scss";
 
 interface NavItem {
@@ -35,6 +36,8 @@ interface AppShellProps {
 }
 
 export function AppShell({ active, onNavigate, children }: AppShellProps) {
+  const [theme, setTheme] = useState<ThemeId>(() => getStoredTheme());
+
   return (
     <div className={styles.shell}>
       <aside className={styles.sidebar}>
@@ -63,8 +66,26 @@ export function AppShell({ active, onNavigate, children }: AppShellProps) {
         </nav>
 
         <div className={styles.footer}>
-          <span className={styles.version}>v0.1.0</span>
-          {!isTauri() && <span className={styles.demo}>modo demo</span>}
+          <div className={styles.footerMeta}>
+            <span className={styles.version}>v0.1.0</span>
+            {!isTauri() && <span className={styles.demo}>modo demo</span>}
+          </div>
+          <select
+            className={styles.themeSelect}
+            value={theme}
+            onChange={(event) => {
+              const id = event.target.value as ThemeId;
+              setTheme(id);
+              applyTheme(id);
+            }}
+            aria-label="Tema"
+          >
+            {themes.map(({ id, label, mode }) => (
+              <option key={id} value={id}>
+                {label} · {mode === "dark" ? "escuro" : "claro"}
+              </option>
+            ))}
+          </select>
         </div>
       </aside>
 
