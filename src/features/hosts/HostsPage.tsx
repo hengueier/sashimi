@@ -1,0 +1,201 @@
+import { useState } from "react";
+import { KeyRound, Pencil, Plus, RefreshCw, Server, Trash2 } from "lucide-react";
+import { Badge } from "@/ui/Badge/Badge";
+import { Button } from "@/ui/Button/Button";
+import { Dialog } from "@/ui/Dialog/Dialog";
+import { EmptyState } from "@/ui/EmptyState/EmptyState";
+import { errorMessage } from "@/lib/ipc";
+import type { Host } from "@/lib/types";
+import { useDeleteHost, useHosts } from "./api";
+import { HostFormDialog } from "./HostFormDialog";
+import styles from "./HostsPage.module.scss";
+
+export function HostsPage() {
+  const hosts = useHosts();
+  const deleteHost = useDeleteHost();
+  const [formOpen, setFormOpen] = useState(false);
+  const [editing, setEditing] = useState<Host | null>(null);
+  const [deleting, setDeleting] = useState<Host | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  function openCreate() {
+    setEditing(null);
+    setFormOpen(true);
+  }
+
+  function openEdit(host: Host) {
+    setEditing(host);
+    setFormOpen(true);
+  }
+
+  function openDelete(host: Host) {
+    setDeleteError(null);
+    setDeleting(host);
+  }
+
+  async function confirmDelete() {
+    if (!deleting) return;
+    try {
+      await deleteHost.mutateAsync(deleting.id);
+      setDeleting(null);
+    } catch (error) {
+      setDeleteError(errorMessage(error));
+    }
+  }
+
+  const count = hosts.data?.length ?? 0;
+
+  return (
+    <section className={styles.page}>
+      <header className={styles.header}>
+        <div>
+          <h1 className={styles.title}>Máquinas</h1>
+          <p className={styles.subtitle}>
+            {hosts.data
+              ? `${count} ${count === 1 ? "máquina registrada" : "máquinas registradas"}`
+              : "Inventário de hosts"}
+          </p>
+        </div>
+        <Button variant="primary" onClick={openCreate}>
+          <Plus size={14} aria-hidden="true" />
+          Nova máquina
+        </Button>
+      </header>
+
+      {hosts.isError && (
+        <div className={styles.error}>
+          <span>Não foi possível carregar o inventário: {errorMessage(hosts.error)}</span>
+          <Button size="sm" onClick={() => void hosts.refetch()}>
+            <RefreshCw size={13} aria-hidden="true" />
+            Tentar de novo
+          </Button>
+        </div>
+      )}
+
+      {hosts.isLoading && <p className={styles.loading}>Carregando inventário...</p>}
+
+      {hosts.data && count === 0 && (
+        <EmptyState
+          icon={Server}
+          title="Nenhuma máquina registrada"
+          description="Cadastre o primeiro host para começar a administrar suas máquinas por aqui."
+          action={
+            <Button variant="primary" onClick={openCreate}>
+              <Plus size={14} aria-hidden="true" />
+              Adicionar máquina
+            </Button>
+          }
+        />
+      )}
+
+      {hosts.data && count > 0 && (
+        <div className={styles.tableWrap}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>Máquina</th>
+                <th>Usuário</th>
+                <th>Autenticação</th>
+                <th>Tags</th>
+                <th>Última conexão</th>
+                <th aria-label="Ações" />
+              </tr>
+            </thead>
+            <tbody>
+              {hosts.data.map((host) => (
+                <tr key={host.id}>
+                  <td>
+                    <div className={styles.hostName}>{host.label}</div>
+                    <div className={styles.hostAddress}>
+                      {host.hostname}
+                      {host.port !== 22 ? `:${host.port}` : ""}
+                    </div>
+                  </td>
+                  <td className={styles.mono}>{host.username}</td>
+                  <td>
+                    <Badge tone={host.auth_method === "key" ? "accent" : "neutral"}>
+                      {host.auth_method === "key" ? (
+                        <>
+                          <KeyRound size={10} aria-hidden="true" /> chave
+                        </>
+                      ) : (
+                        "senha"
+                      )}
+                    </Badge>
+                  </td>
+                  <td>
+                    {host.tags.length > 0 ? (
+                      <div className={styles.tags}>
+                        {host.tags.map((tag) => (
+                          <Badge key={tag}>{tag}</Badge>
+                        ))}
+                      </div>
+                    ) : (
+                      <span className={styles.muted}>—</span>
+                    )}
+                  </td>
+                  <td className={styles.muted}>
+                    {host.last_seen_at
+                      ? new Date(host.last_seen_at).toLocaleString("pt-BR")
+                      : "nunca"}
+                  </td>
+                  <td>
+                    <div className={styles.actions}>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        aria-label={`Editar ${host.label}`}
+                        onClick={() => openEdit(host)}
+                      >
+                        <Pencil size={14} aria-hidden="true" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        aria-label={`Remover ${host.label}`}
+                        onClick={() => openDelete(host)}
+                      >
+                        <Trash2 size={14} aria-hidden="true" />
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <HostFormDialog open={formOpen} onOpenChange={setFormOpen} host={editing} />
+
+      <Dialog
+        open={deleting !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleting(null);
+        }}
+        title="Remover máquina"
+        description="Essa ação remove o host do inventário local."
+        size="sm"
+        footer={
+          <>
+            <Button onClick={() => setDeleting(null)} disabled={deleteHost.isPending}>
+              Cancelar
+            </Button>
+            <Button
+              variant="danger"
+              onClick={() => void confirmDelete()}
+              loading={deleteHost.isPending}
+            >
+              Remover
+            </Button>
+          </>
+        }
+      >
+        <p className={styles.confirmText}>
+          Tem certeza que deseja remover <strong>{deleting?.label}</strong>?
+        </p>
+        {deleteError && <p className={styles.dialogError}>{deleteError}</p>}
+      </Dialog>
+    </section>
+  );
+}

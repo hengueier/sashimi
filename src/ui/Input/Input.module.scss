@@ -1,0 +1,56 @@
+@mixin field-base {
+  width: 100%;
+  background: var(--cb-bg);
+  border: 1px solid var(--cb-border-strong);
+  border-radius: var(--cb-radius-md);
+  color: var(--cb-text);
+  font-family: inherit;
+  font-size: 13px;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+
+  &::placeholder {
+    color: var(--cb-text-faint);
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--cb-accent);
+    box-shadow: var(--cb-focus-ring);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.input {
+  @include field-base;
+  height: 34px;
+  padding: 0 var(--cb-space-3);
+}
+
+.textarea {
+  @include field-base;
+  min-height: 84px;
+  padding: var(--cb-space-2) var(--cb-space-3);
+  resize: vertical;
+}
+
+.select {
+  @include field-base;
+  height: 34px;
+  padding: 0 var(--cb-space-3);
+  cursor: pointer;
+}
+
+.invalid {
+  border-color: var(--cb-danger);
+
+  &:focus {
+    border-color: var(--cb-danger);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--cb-danger) 25%, transparent);
+  }
+}
