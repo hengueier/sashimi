@@ -14,7 +14,7 @@ interface ExportSshConfigDialogProps {
 
 export function ExportSshConfigDialog({ open, onOpenChange }: ExportSshConfigDialogProps) {
   const exported = useExportSshConfig(open);
-  const [path, setPath] = useState("~/.ssh/config.cluster-buddy");
+  const [path, setPath] = useState("~/.ssh/config.sashimi");
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);

@@ -1,4 +1,4 @@
-use cluster_buddy_core::{Host, HostInput};
+use sashimi_core::{Host, HostInput};
 use tauri::State;
 
 use super::CommandError;

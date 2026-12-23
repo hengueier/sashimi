@@ -111,7 +111,7 @@ pub async fn run_remote_job_now(
     let output = run_sudo(
         &app,
         &host,
-        &format!("systemctl start cluster-buddy-job-{job_id}.service"),
+        &format!("systemctl start sashimi-job-{job_id}.service"),
     )
     .await?;
     ensure_success(output)
@@ -132,7 +132,7 @@ pub async fn remote_job_logs(
     let output = run_sudo(
         &app,
         &host,
-        &format!("journalctl -u cluster-buddy-job-{job_id}.service --no-pager -n 200"),
+        &format!("journalctl -u sashimi-job-{job_id}.service --no-pager -n 200"),
     )
     .await?;
 
@@ -195,7 +195,7 @@ id='{id}'
 epoch={epoch}
 user='{user}'
 admin_home=$(getent passwd "$user" | cut -d: -f6)
-dir="$admin_home/.local/share/cluster-buddy/jobs"
+dir="$admin_home/.local/share/sashimi/jobs"
 install -d -o "$user" -g "$user" -m 700 "$dir"
 printf '#!/bin/bash\n' > "$dir/$id.sh"
 echo '{command_b64}' | base64 -d >> "$dir/$id.sh"
@@ -203,30 +203,30 @@ chown "$user:$user" "$dir/$id.sh"
 chmod 700 "$dir/$id.sh"
 name=$(echo '{name_b64}' | base64 -d | tr -d '\r\n' | head -c 80)
 calendar=$(date -d "@$epoch" '+%Y-%m-%d %H:%M:%S')
-cat > "/etc/systemd/system/cluster-buddy-job-$id.service" <<EOF
+cat > "/etc/systemd/system/sashimi-job-$id.service" <<EOF
 [Unit]
-Description=Cluster Buddy job: $name
+Description=Sashimi job: $name
 
 [Service]
 Type=oneshot
 User=$user
 ExecStart=/bin/bash $dir/$id.sh
 EOF
-cat > "/etc/systemd/system/cluster-buddy-job-$id.timer" <<EOF
+cat > "/etc/systemd/system/sashimi-job-$id.timer" <<EOF
 [Unit]
-Description=Cluster Buddy timer: $name
+Description=Sashimi timer: $name
 
 [Timer]
 OnCalendar=$calendar
 Persistent=true
-Unit=cluster-buddy-job-$id.service
+Unit=sashimi-job-$id.service
 
 [Install]
 WantedBy=timers.target
 EOF
 systemctl daemon-reload
-systemctl enable "cluster-buddy-job-$id.timer"
-systemctl start "cluster-buddy-job-$id.timer"
+systemctl enable "sashimi-job-$id.timer"
+systemctl start "sashimi-job-$id.timer"
 "###
     )
 }
@@ -236,9 +236,9 @@ fn cancel_job_script(id: &str, user: &str) -> String {
         r###"id='{id}'
 user='{user}'
 admin_home=$(getent passwd "$user" | cut -d: -f6)
-systemctl disable --now "cluster-buddy-job-$id.timer" || true
-systemctl stop "cluster-buddy-job-$id.service" || true
-rm -f "/etc/systemd/system/cluster-buddy-job-$id.service" "/etc/systemd/system/cluster-buddy-job-$id.timer" "$admin_home/.local/share/cluster-buddy/jobs/$id.sh"
+systemctl disable --now "sashimi-job-$id.timer" || true
+systemctl stop "sashimi-job-$id.service" || true
+rm -f "/etc/systemd/system/sashimi-job-$id.service" "/etc/systemd/system/sashimi-job-$id.timer" "$admin_home/.local/share/sashimi/jobs/$id.sh"
 systemctl daemon-reload
 "###
     )
@@ -246,20 +246,20 @@ systemctl daemon-reload
 
 const LIST_JOBS_SCRIPT: &str = r###"
 shopt -s nullglob
-for timer in /etc/systemd/system/cluster-buddy-job-*.timer; do
+for timer in /etc/systemd/system/sashimi-job-*.timer; do
   unit=$(basename "$timer")
-  id=${unit#cluster-buddy-job-}
+  id=${unit#sashimi-job-}
   id=${id%.timer}
-  service="/etc/systemd/system/cluster-buddy-job-$id.service"
-  script="$HOME/.local/share/cluster-buddy/jobs/$id.sh"
+  service="/etc/systemd/system/sashimi-job-$id.service"
+  script="$HOME/.local/share/sashimi/jobs/$id.sh"
   echo "## $id"
   if [ -f "$service" ]; then
-    sed -n 's/^Description=Cluster Buddy job: //p' "$service" | head -n1 | sed 's/^/name=/'
+    sed -n 's/^Description=Sashimi job: //p' "$service" | head -n1 | sed 's/^/name=/'
   fi
   sed -n 's/^OnCalendar=//p' "$timer" | head -n1 | sed 's/^/calendar=/'
-  echo "active=$(systemctl is-active "cluster-buddy-job-$id.timer" 2>/dev/null || true)"
-  echo "next=$(systemctl show "cluster-buddy-job-$id.timer" -p NextElapseUSecRealtime --value 2>/dev/null || true)"
-  echo "result=$(systemctl show "cluster-buddy-job-$id.service" -p Result --value 2>/dev/null || true)"
+  echo "active=$(systemctl is-active "sashimi-job-$id.timer" 2>/dev/null || true)"
+  echo "next=$(systemctl show "sashimi-job-$id.timer" -p NextElapseUSecRealtime --value 2>/dev/null || true)"
+  echo "result=$(systemctl show "sashimi-job-$id.service" -p Result --value 2>/dev/null || true)"
   if [ -f "$script" ]; then
     echo "command=$(sed '1d' "$script" | head -c 4000 | base64 -w0)"
   fi

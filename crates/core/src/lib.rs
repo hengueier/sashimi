@@ -1,4 +1,4 @@
-//! Domain logic for Cluster Buddy.
+//! Domain logic for Sashimi.
 //!
 //! This crate is intentionally independent from Tauri so it can be tested
 //! without a graphical environment.

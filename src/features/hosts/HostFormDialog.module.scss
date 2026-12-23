@@ -1,25 +1,25 @@
 .form {
   display: flex;
   flex-direction: column;
-  gap: var(--cb-space-4);
+  gap: var(--sashimi-space-4);
 }
 
 .row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--cb-space-3);
+  gap: var(--sashimi-space-3);
 }
 
 .mono {
-  font-family: var(--cb-font-mono);
+  font-family: var(--sashimi-font-mono);
 }
 
 .error {
   margin: 0;
-  padding: var(--cb-space-2) var(--cb-space-3);
-  border: 1px solid color-mix(in srgb, var(--cb-danger) 40%, transparent);
-  border-radius: var(--cb-radius-md);
-  background: color-mix(in srgb, var(--cb-danger) 8%, transparent);
-  color: var(--cb-danger);
+  padding: var(--sashimi-space-2) var(--sashimi-space-3);
+  border: 1px solid color-mix(in srgb, var(--sashimi-danger) 40%, transparent);
+  border-radius: var(--sashimi-radius-md);
+  background: color-mix(in srgb, var(--sashimi-danger) 8%, transparent);
+  color: var(--sashimi-danger);
   font-size: 12px;
 }

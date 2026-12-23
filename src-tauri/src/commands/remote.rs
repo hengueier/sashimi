@@ -1,4 +1,4 @@
-use cluster_buddy_core::{
+use sashimi_core::{
     inventory::Host,
     ssh::{self, CommandStream},
 };

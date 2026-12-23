@@ -1,4 +1,4 @@
--- Cluster Buddy initial schema.
+-- Sashimi initial schema.
 
 CREATE TABLE IF NOT EXISTS hosts (
     id TEXT PRIMARY KEY NOT NULL,

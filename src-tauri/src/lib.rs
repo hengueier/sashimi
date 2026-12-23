@@ -5,7 +5,7 @@ use std::{
     sync::{Arc, Mutex},
 };
 
-use cluster_buddy_core::Inventory;
+use sashimi_core::Inventory;
 use tauri::Manager;
 use tokio::sync::watch;
 
@@ -21,7 +21,10 @@ pub fn run() {
     tauri::Builder::default()
         .setup(|app| {
             let data_dir = app.path().app_data_dir()?;
-            let inventory = Inventory::open(data_dir.join("cluster-buddy.db"))?;
+            std::fs::create_dir_all(&data_dir)?;
+            let db_path = data_dir.join("sashimi.db");
+            migrate_legacy_database(app, &db_path)?;
+            let inventory = Inventory::open(db_path)?;
             app.manage(AppState {
                 inventory,
                 runs: Arc::new(Mutex::new(HashMap::new())),
@@ -57,4 +60,39 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
+}
+
+/// Copies the database from the old Cluster Buddy identity on first start, so
+/// the inventory survives the rename.
+fn migrate_legacy_database(
+    app: &tauri::App,
+    db_path: &std::path::Path,
+) -> Result<(), Box<dyn std::error::Error>> {
+    use std::path::Path;
+
+    if db_path.exists() {
+        return Ok(());
+    }
+
+    let legacy_db = app
+        .path()
+        .data_dir()?
+        .join("dev.clusterbuddy.desktop")
+        .join("cluster-buddy.db");
+    if !legacy_db.exists() {
+        return Ok(());
+    }
+
+    for suffix in ["", "-wal", "-shm"] {
+        let mut from = legacy_db.clone().into_os_string();
+        from.push(suffix);
+        let mut to = db_path.as_os_str().to_os_string();
+        to.push(suffix);
+
+        if Path::new(&from).exists() {
+            std::fs::copy(&from, &to)?;
+        }
+    }
+
+    Ok(())
 }
