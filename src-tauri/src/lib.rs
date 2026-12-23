@@ -23,6 +23,7 @@ pub fn run() {
             commands::inventory::create_host,
             commands::inventory::update_host,
             commands::inventory::delete_host,
+            commands::inventory::delete_hosts,
             commands::ssh::check_host,
             commands::ssh_config::read_ssh_config,
             commands::ssh_config::export_ssh_config,

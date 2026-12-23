@@ -217,6 +217,19 @@ impl Inventory {
         Ok(())
     }
 
+    /// Deletes several hosts at once. Returns how many rows were removed;
+    /// unknown ids are ignored.
+    pub fn delete_hosts(&self, ids: &[String]) -> Result<usize> {
+        if ids.is_empty() {
+            return Ok(0);
+        }
+        let conn = self.lock()?;
+        let placeholders = vec!["?"; ids.len()].join(", ");
+        let sql = format!("DELETE FROM hosts WHERE id IN ({placeholders})");
+        let changed = conn.execute(&sql, rusqlite::params_from_iter(ids))?;
+        Ok(changed)
+    }
+
     /// Pins the host key on first contact and records the last successful connection.
     pub fn record_connection(&self, id: &str, host_key_fingerprint: &str) -> Result<()> {
         let conn = self.lock()?;
@@ -463,6 +476,36 @@ mod tests {
                 Err(CoreError::Validation(_))
             ));
         }
+    }
+
+    #[test]
+    fn deletes_hosts_in_batch() {
+        let inventory = Inventory::open_in_memory().unwrap();
+        let a = inventory.create_host(sample()).unwrap();
+        let b = inventory
+            .create_host(HostInput {
+                label: "db-01".into(),
+                hostname: "10.0.0.11".into(),
+                ..sample()
+            })
+            .unwrap();
+        let c = inventory
+            .create_host(HostInput {
+                label: "cache-01".into(),
+                hostname: "10.0.0.12".into(),
+                ..sample()
+            })
+            .unwrap();
+
+        let deleted = inventory
+            .delete_hosts(&[a.id.clone(), c.id.clone(), "missing".into()])
+            .unwrap();
+
+        assert_eq!(deleted, 2);
+        let remaining = inventory.list_hosts().unwrap();
+        assert_eq!(remaining.len(), 1);
+        assert_eq!(remaining[0].id, b.id);
+        assert_eq!(inventory.delete_hosts(&[]).unwrap(), 0);
     }
 
     #[test]

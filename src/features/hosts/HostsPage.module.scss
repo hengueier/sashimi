@@ -12,6 +12,33 @@
   align-items: start;
 }
 
+.selectionBar {
+  display: flex;
+  align-items: center;
+  gap: var(--cb-space-2);
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--cb-accent) 30%, transparent);
+  border-radius: var(--cb-radius-md);
+  background: color-mix(in srgb, var(--cb-accent) 8%, transparent);
+  font-size: 12px;
+}
+
+.selectionCount {
+  margin-right: auto;
+  color: var(--cb-text);
+}
+
+.checkCell {
+  width: 34px;
+}
+
+.checkbox {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--cb-accent);
+  cursor: pointer;
+}
+
 .mainColumn {
   display: flex;
   flex-direction: column;

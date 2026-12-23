@@ -36,6 +36,14 @@ export function useDeleteHost() {
   });
 }
 
+export function useDeleteHosts() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (ids: string[]) => ipc<number>("delete_hosts", { ids }),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: hostsKey }),
+  });
+}
+
 export function useSshConfigPreview(enabled: boolean) {
   return useQuery({
     queryKey: ["ssh-config", "preview"],

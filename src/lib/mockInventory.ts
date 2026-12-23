@@ -125,6 +125,13 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       return undefined as T;
     }
 
+    case "delete_hosts": {
+      const ids = new Set((args?.ids as string[] | undefined) ?? []);
+      const remaining = hosts.filter((item) => !ids.has(item.id));
+      writeHosts(remaining);
+      return (hosts.length - remaining.length) as T;
+    }
+
     case "read_ssh_config":
       return {
         path: "~/.ssh/config (demo no navegador)",
