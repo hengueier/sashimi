@@ -116,14 +116,18 @@ fn require_valid_username(username: &str) -> Result<(), CommandError> {
 }
 
 /// Runs a shell script as root through the host's stored sudo password.
-async fn run_sudo_script(
+pub(crate) async fn run_sudo_script(
     app: &AppHandle,
     host: &Host,
     script: &str,
 ) -> Result<(), CommandError> {
     let command = format!("bash -c {}", remote::shell_single_quote(script));
     let output = run_sudo(app, host, &command).await?;
+    ensure_success(output)
+}
 
+/// Fails when a remote command did not exit successfully.
+pub(crate) fn ensure_success(output: RemoteOutput) -> Result<(), CommandError> {
     if output.exit_code != Some(0) {
         let detail = if output.stderr.trim().is_empty() {
             output.stdout

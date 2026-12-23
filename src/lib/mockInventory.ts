@@ -43,6 +43,22 @@ function validate(input: HostInput): void {
 
 const SUDO_OVERRIDES_KEY = "cluster-buddy:demo-sudo-overrides";
 const TIMED_SUDO_KEY = "cluster-buddy:demo-timed-sudo";
+const REMOTE_JOBS_KEY = "cluster-buddy:demo-remote-jobs";
+
+interface DemoJob {
+  id: string;
+  name: string;
+  command: string;
+  runAt: number;
+}
+
+function readRemoteJobs(): DemoJob[] {
+  try {
+    return JSON.parse(localStorage.getItem(REMOTE_JOBS_KEY) ?? "[]") as DemoJob[];
+  } catch {
+    return [];
+  }
+}
 
 function readSudoOverrides(): Record<string, boolean> {
   try {
@@ -282,6 +298,44 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       localStorage.setItem(TIMED_SUDO_KEY, JSON.stringify(stored));
       return undefined as T;
     }
+
+    case "list_remote_jobs": {
+      const jobs = readRemoteJobs().map((job) => ({
+        id: job.id,
+        name: job.name,
+        command: job.command,
+        calendar: new Date(job.runAt * 1000).toLocaleString("pt-BR"),
+        active: true,
+        next_run: new Date(job.runAt * 1000).toLocaleString("pt-BR"),
+        last_result: null,
+      }));
+      return jobs as T;
+    }
+
+    case "create_remote_job": {
+      const jobs = readRemoteJobs();
+      const id = crypto.randomUUID();
+      jobs.push({
+        id,
+        name: String(args?.name ?? "job"),
+        command: String(args?.command ?? ""),
+        runAt: Number(args?.runAt ?? 0),
+      });
+      localStorage.setItem(REMOTE_JOBS_KEY, JSON.stringify(jobs));
+      return id as T;
+    }
+
+    case "cancel_remote_job": {
+      const jobs = readRemoteJobs().filter((job) => job.id !== String(args?.jobId));
+      localStorage.setItem(REMOTE_JOBS_KEY, JSON.stringify(jobs));
+      return undefined as T;
+    }
+
+    case "run_remote_job_now":
+      return undefined as T;
+
+    case "remote_job_logs":
+      return "demo: log do job no navegador\n$ comando executado\nok" as T;
 
     default:
       throw { message: `comando não suportado no modo demo: ${command}` };

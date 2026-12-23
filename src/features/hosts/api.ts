@@ -3,6 +3,7 @@ import { ipc } from "@/lib/ipc";
 import type {
   Host,
   HostInput,
+  RemoteJob,
   SshConfigPreview,
   SystemUsersReport,
   TimedSudoGrant,
@@ -125,5 +126,50 @@ export function useCancelTimedSudo(hostId: string) {
       void queryClient.invalidateQueries({ queryKey: ["timed-sudo", hostId] });
       void queryClient.invalidateQueries({ queryKey: ["system-users", hostId] });
     },
+  });
+}
+
+export function useRemoteJobs(hostId: string) {
+  return useQuery({
+    queryKey: ["remote-jobs", hostId],
+    queryFn: () => ipc<RemoteJob[]>("list_remote_jobs", { hostId }),
+  });
+}
+
+export function useCreateRemoteJob(hostId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      name,
+      command,
+      runAt,
+    }: {
+      name: string;
+      command: string;
+      runAt: number;
+    }) => ipc<string>("create_remote_job", { hostId, name, command, runAt }),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["remote-jobs", hostId] }),
+  });
+}
+
+export function useCancelRemoteJob(hostId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (jobId: string) => ipc<void>("cancel_remote_job", { hostId, jobId }),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["remote-jobs", hostId] }),
+  });
+}
+
+export function useRunRemoteJobNow(hostId: string) {
+  return useMutation({
+    mutationFn: (jobId: string) => ipc<void>("run_remote_job_now", { hostId, jobId }),
+  });
+}
+
+export function useRemoteJobLogs(hostId: string, jobId: string | null) {
+  return useQuery({
+    queryKey: ["remote-job-logs", hostId, jobId],
+    queryFn: () => ipc<string>("remote_job_logs", { hostId, jobId }),
+    enabled: jobId !== null,
   });
 }

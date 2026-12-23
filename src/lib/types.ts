@@ -74,3 +74,14 @@ export interface TimedSudoGrant {
   remaining_seconds: number;
   expires_at: string | null;
 }
+
+/** One-off command scheduled on a host through a systemd timer. */
+export interface RemoteJob {
+  id: string;
+  name: string;
+  command: string;
+  calendar: string;
+  active: boolean;
+  next_run: string | null;
+  last_result: string | null;
+}
