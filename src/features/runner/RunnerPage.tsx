@@ -5,9 +5,10 @@ import { Badge } from "@/ui/Badge/Badge";
 import { Button } from "@/ui/Button/Button";
 import { EmptyState } from "@/ui/EmptyState/EmptyState";
 import { Field } from "@/ui/Field/Field";
-import { Textarea } from "@/ui/Input/Input";
+import { Select, Textarea } from "@/ui/Input/Input";
 import { errorMessage, ipc, isTauri } from "@/lib/ipc";
 import { useHosts } from "@/features/hosts/api";
+import { useSnippets } from "@/features/snippets/api";
 import styles from "./RunnerPage.module.scss";
 
 type StreamKind = "stdout" | "stderr";
@@ -50,6 +51,7 @@ function emptyRun(label: string): HostRun {
 
 export function RunnerPage() {
   const hosts = useHosts();
+  const snippets = useSnippets();
   const [command, setCommand] = useState("");
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [, setRunId] = useState<string | null>(null);
@@ -207,6 +209,26 @@ export function RunnerPage() {
 
       <div className={styles.layout}>
         <div className={styles.formCard}>
+          {snippets.data && snippets.data.length > 0 && (
+            <Field label="Snippet" htmlFor="runner-snippet">
+              <Select
+                id="runner-snippet"
+                value=""
+                onChange={(event) => {
+                  const snippet = snippets.data?.find((item) => item.id === event.target.value);
+                  if (snippet) setCommand(snippet.command);
+                }}
+              >
+                <option value="">Carregar comando salvo...</option>
+                {snippets.data.map((snippet) => (
+                  <option key={snippet.id} value={snippet.id}>
+                    {snippet.name}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          )}
+
           <Field
             label="Comando"
             htmlFor="runner-command"
