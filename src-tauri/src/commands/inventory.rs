@@ -32,3 +32,8 @@ pub fn update_host(
 pub fn delete_host(state: State<'_, AppState>, id: String) -> Result<(), CommandError> {
     Ok(state.inventory.delete_host(&id)?)
 }
+
+#[tauri::command]
+pub fn delete_hosts(state: State<'_, AppState>, ids: Vec<String>) -> Result<usize, CommandError> {
+    Ok(state.inventory.delete_hosts(&ids)?)
+}

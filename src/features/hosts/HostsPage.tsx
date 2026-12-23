@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Download, KeyRound, Pencil, Plus, RefreshCw, Server, Trash2, Upload } from "lucide-react";
 import { Badge } from "@/ui/Badge/Badge";
 import { Button } from "@/ui/Button/Button";
@@ -6,7 +6,7 @@ import { Dialog } from "@/ui/Dialog/Dialog";
 import { EmptyState } from "@/ui/EmptyState/EmptyState";
 import { errorMessage } from "@/lib/ipc";
 import type { Host } from "@/lib/types";
-import { useDeleteHost, useHosts } from "./api";
+import { useDeleteHost, useDeleteHosts, useHosts } from "./api";
 import { ExportSshConfigDialog } from "./ExportSshConfigDialog";
 import { HostFormDialog } from "./HostFormDialog";
 import { ImportSshConfigDialog } from "./ImportSshConfigDialog";
@@ -16,12 +16,26 @@ import styles from "./HostsPage.module.scss";
 export function HostsPage() {
   const hosts = useHosts();
   const deleteHost = useDeleteHost();
+  const deleteHosts = useDeleteHosts();
   const [formOpen, setFormOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [editing, setEditing] = useState<Host | null>(null);
   const [deleting, setDeleting] = useState<Host | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  const [batchOpen, setBatchOpen] = useState(false);
+  const [batchError, setBatchError] = useState<string | null>(null);
+
+  const data = useMemo(() => hosts.data ?? [], [hosts.data]);
+
+  useEffect(() => {
+    setSelected((current) => {
+      const valid = new Set(data.map((host) => host.id));
+      const next = new Set([...current].filter((id) => valid.has(id)));
+      return next.size === current.size ? current : next;
+    });
+  }, [data]);
 
   function openCreate() {
     setEditing(null);
@@ -48,7 +62,35 @@ export function HostsPage() {
     }
   }
 
-  const count = hosts.data?.length ?? 0;
+  function toggle(id: string) {
+    setSelected((current) => {
+      const next = new Set(current);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+  }
+
+  const count = data.length;
+  const allSelected = count > 0 && selected.size === count;
+  const someSelected = selected.size > 0 && !allSelected;
+
+  function toggleAll() {
+    setSelected(allSelected ? new Set() : new Set(data.map((host) => host.id)));
+  }
+
+  async function confirmBatchDelete() {
+    try {
+      await deleteHosts.mutateAsync([...selected]);
+      setSelected(new Set());
+      setBatchOpen(false);
+    } catch (error) {
+      setBatchError(errorMessage(error));
+    }
+  }
 
   return (
     <section className={styles.page}>
@@ -105,11 +147,47 @@ export function HostsPage() {
             />
           )}
 
+          {selected.size > 0 && (
+            <div className={styles.selectionBar}>
+              <span className={styles.selectionCount}>
+                {selected.size} {selected.size === 1 ? "selecionada" : "selecionadas"}
+              </span>
+              <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>
+                Limpar seleção
+              </Button>
+              <Button
+                size="sm"
+                variant="danger"
+                onClick={() => {
+                  setBatchError(null);
+                  setBatchOpen(true);
+                }}
+              >
+                <Trash2 size={13} aria-hidden="true" />
+                Excluir
+              </Button>
+            </div>
+          )}
+
           {hosts.data && count > 0 && (
             <div className={styles.tableWrap}>
               <table className={styles.table}>
                 <thead>
                   <tr>
+                    <th className={styles.checkCell}>
+                      <input
+                        type="checkbox"
+                        className={styles.checkbox}
+                        checked={allSelected}
+                        ref={(element) => {
+                          if (element) {
+                            element.indeterminate = someSelected;
+                          }
+                        }}
+                        onChange={toggleAll}
+                        aria-label="Selecionar todas as máquinas"
+                      />
+                    </th>
                     <th>Máquina</th>
                     <th>Usuário</th>
                     <th>Autenticação</th>
@@ -121,6 +199,15 @@ export function HostsPage() {
                 <tbody>
                   {hosts.data.map((host) => (
                     <tr key={host.id}>
+                      <td className={styles.checkCell}>
+                        <input
+                          type="checkbox"
+                          className={styles.checkbox}
+                          checked={selected.has(host.id)}
+                          onChange={() => toggle(host.id)}
+                          aria-label={`Selecionar ${host.label}`}
+                        />
+                      </td>
                       <td>
                         <div className={styles.hostName}>{host.label}</div>
                         <div className={styles.hostAddress}>
@@ -223,6 +310,31 @@ export function HostsPage() {
           Tem certeza que deseja remover <strong>{deleting?.label}</strong>?
         </p>
         {deleteError && <p className={styles.dialogError}>{deleteError}</p>}
+      </Dialog>
+
+      <Dialog
+        open={batchOpen}
+        onOpenChange={setBatchOpen}
+        title="Excluir máquinas"
+        description={`${selected.size} ${selected.size === 1 ? "máquina será removida" : "máquinas serão removidas"} do inventário local.`}
+        size="sm"
+        footer={
+          <>
+            <Button onClick={() => setBatchOpen(false)} disabled={deleteHosts.isPending}>
+              Cancelar
+            </Button>
+            <Button
+              variant="danger"
+              onClick={() => void confirmBatchDelete()}
+              loading={deleteHosts.isPending}
+            >
+              Excluir {selected.size}
+            </Button>
+          </>
+        }
+      >
+        <p className={styles.confirmText}>Essa ação não pode ser desfeita.</p>
+        {batchError && <p className={styles.dialogError}>{batchError}</p>}
       </Dialog>
     </section>
   );
