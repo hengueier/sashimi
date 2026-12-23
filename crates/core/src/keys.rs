@@ -20,6 +20,15 @@ pub struct LocalSshKey {
     pub comment: String,
 }
 
+/// Validates and normalizes an OpenSSH public key line.
+pub fn normalize_public_key(public_key: &str) -> Result<String> {
+    let parsed = russh::keys::PublicKey::from_openssh(public_key.trim())
+        .map_err(|err| CoreError::Validation(format!("chave pública inválida: {err}")))?;
+    parsed
+        .to_openssh()
+        .map_err(|err| CoreError::Validation(format!("falha ao normalizar chave pública: {err}")))
+}
+
 /// Lists `*.pub` keys that have a matching private key, sorted by name.
 pub fn list_keys(ssh_dir: &Path) -> Result<Vec<LocalSshKey>> {
     let entries = match std::fs::read_dir(ssh_dir) {
