@@ -80,3 +80,13 @@ export function useSystemUsers(hostId: string) {
     queryFn: () => ipc<SystemUsersReport>("list_system_users", { id: hostId }),
   });
 }
+
+export function useSetUserSudo(hostId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ username, enabled }: { username: string; enabled: boolean }) =>
+      ipc<void>("set_user_sudo", { hostId, username, enabled }),
+    onSuccess: () =>
+      void queryClient.invalidateQueries({ queryKey: ["system-users", hostId] }),
+  });
+}

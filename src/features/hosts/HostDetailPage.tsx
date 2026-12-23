@@ -131,7 +131,7 @@ export function HostDetailPage({ host, onBack }: HostDetailPageProps) {
 
       {tab === "users" && (
         <div className={styles.panel}>
-          <HostUsersTab hostId={host.id} />
+          <HostUsersTab hostId={host.id} hostUsername={host.username} />
         </div>
       )}
 

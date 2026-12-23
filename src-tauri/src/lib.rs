@@ -39,6 +39,7 @@ pub fn run() {
             commands::credentials::clear_sudo_password,
             commands::credentials::has_sudo_password,
             commands::users::list_system_users,
+            commands::sudo::set_user_sudo,
             commands::ssh::check_host,
             commands::runner::start_command_run,
             commands::runner::cancel_command_run,

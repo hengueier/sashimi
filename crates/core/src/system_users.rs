@@ -141,6 +141,36 @@ fn is_login_shell(shell: &str) -> bool {
     !shell.is_empty() && !shell.ends_with("nologin") && !shell.ends_with("false")
 }
 
+/// Conservative check for a Unix login name (useradd rules), used before
+/// interpolating a user into privileged commands.
+pub fn is_valid_username(name: &str) -> bool {
+    if name.is_empty() || name.len() > 32 {
+        return false;
+    }
+    let mut chars = name.chars();
+    let Some(first) = chars.next() else {
+        return false;
+    };
+    if !(first.is_ascii_lowercase() || first == '_') {
+        return false;
+    }
+    let mut previous_dash = false;
+    for ch in chars {
+        if ch == '-' {
+            if previous_dash {
+                return false;
+            }
+            previous_dash = true;
+        } else {
+            previous_dash = false;
+        }
+        if !(ch.is_ascii_lowercase() || ch.is_ascii_digit() || ch == '_' || ch == '-') {
+            return false;
+        }
+    }
+    true
+}
+
 fn truncate(value: &str, max: usize) -> String {
     if value.chars().count() <= max {
         value.to_string()
@@ -227,5 +257,16 @@ User git may run the following commands on host:
 
         let debian = users.iter().find(|user| user.name == "debian").unwrap();
         assert_eq!(debian.sudo_allowed, None);
+    }
+
+    #[test]
+    fn validates_unix_usernames() {
+        for valid in ["debian", "web", "git", "_svc", "user-1"] {
+            assert!(is_valid_username(valid), "{valid} should be valid");
+        }
+        for invalid in ["", "Root", "1user", "a b", "it's", "user--x", "a;b"] {
+            assert!(!is_valid_username(invalid), "{invalid} should be invalid");
+        }
+        assert!(!is_valid_username(&"x".repeat(33)));
     }
 }

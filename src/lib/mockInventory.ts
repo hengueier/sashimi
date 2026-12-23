@@ -41,6 +41,16 @@ function validate(input: HostInput): void {
   }
 }
 
+const SUDO_OVERRIDES_KEY = "cluster-buddy:demo-sudo-overrides";
+
+function readSudoOverrides(): Record<string, boolean> {
+  try {
+    return JSON.parse(localStorage.getItem(SUDO_OVERRIDES_KEY) ?? "{}") as Record<string, boolean>;
+  } catch {
+    return {};
+  }
+}
+
 function sortHosts(hosts: Host[]): Host[] {
   return [...hosts].sort((a, b) => a.label.localeCompare(b.label, "pt-BR", { sensitivity: "base" }));
 }
@@ -184,9 +194,9 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
       localStorage.removeItem(`cluster-buddy:demo-sudo:${String(args?.id)}`);
       return undefined as T;
 
-    case "list_system_users":
-      return {
-        users: [
+    case "list_system_users": {
+      const overrides = readSudoOverrides();
+      const users = [
           {
             name: "debian",
             uid: 1000,
@@ -220,9 +230,22 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
             sudo_nopasswd: true,
             sudo_detail: "User git may run the following commands on host:\n    (root) NOPASSWD: /usr/bin/git",
           },
-        ],
-        sudo_status_error: null,
-      } as T;
+        ].map((user) => {
+          const override = overrides[user.name];
+          return override === undefined
+            ? user
+            : { ...user, sudo_allowed: override, in_sudo_group: override };
+        });
+
+      return { users, sudo_status_error: null } as T;
+    }
+
+    case "set_user_sudo": {
+      const overrides = readSudoOverrides();
+      overrides[String(args?.username)] = Boolean(args?.enabled);
+      localStorage.setItem(SUDO_OVERRIDES_KEY, JSON.stringify(overrides));
+      return undefined as T;
+    }
 
     default:
       throw { message: `comando não suportado no modo demo: ${command}` };

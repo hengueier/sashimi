@@ -17,6 +17,7 @@ const MIGRATIONS: &[(i64, &str)] = &[
         3,
         include_str!("../migrations/0003_host_identity_files.sql"),
     ),
+    (4, include_str!("../migrations/0004_audit_events.sql")),
 ];
 
 const HOST_COLUMNS: &str = "id, label, hostname, port, username, auth_method, key_id, tags, \
@@ -102,6 +103,16 @@ impl Default for HostInput {
             notes: String::new(),
         }
     }
+}
+
+/// An entry in the local audit trail.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AuditEvent {
+    pub id: String,
+    pub action: String,
+    pub target: String,
+    pub detail: Option<String>,
+    pub created_at: String,
 }
 
 /// SQLite-backed host inventory.
@@ -243,6 +254,55 @@ impl Inventory {
             return Err(CoreError::NotFound(id.to_string()));
         }
         Ok(())
+    }
+
+    /// Appends an entry to the local audit trail.
+    pub fn record_audit_event(
+        &self,
+        action: &str,
+        target: &str,
+        detail: Option<&str>,
+    ) -> Result<AuditEvent> {
+        let id = Uuid::new_v4().to_string();
+        let conn = self.lock()?;
+        conn.execute(
+            "INSERT INTO audit_events (id, action, target, detail) VALUES (?1, ?2, ?3, ?4)",
+            params![&id, action, target, detail],
+        )?;
+        conn.query_row(
+            "SELECT id, action, target, detail, created_at FROM audit_events WHERE id = ?1",
+            [&id],
+            |row| {
+                Ok(AuditEvent {
+                    id: row.get("id")?,
+                    action: row.get("action")?,
+                    target: row.get("target")?,
+                    detail: row.get("detail")?,
+                    created_at: row.get("created_at")?,
+                })
+            },
+        )
+        .map_err(Into::into)
+    }
+
+    /// Returns the most recent audit events, newest first.
+    pub fn list_audit_events(&self, limit: u32) -> Result<Vec<AuditEvent>> {
+        let conn = self.lock()?;
+        let mut stmt = conn.prepare(
+            "SELECT id, action, target, detail, created_at FROM audit_events \
+             ORDER BY created_at DESC, rowid DESC LIMIT ?1",
+        )?;
+        let rows = stmt.query_map([limit], |row| {
+            Ok(AuditEvent {
+                id: row.get("id")?,
+                action: row.get("action")?,
+                target: row.get("target")?,
+                detail: row.get("detail")?,
+                created_at: row.get("created_at")?,
+            })
+        })?;
+        rows.collect::<rusqlite::Result<Vec<_>>>()
+            .map_err(Into::into)
     }
 
     fn get(&self, conn: &Connection, id: &str) -> Result<Host> {
@@ -531,6 +591,28 @@ mod tests {
             inventory.record_connection("missing", "SHA256:ccc"),
             Err(CoreError::NotFound(_))
         ));
+    }
+
+    #[test]
+    fn records_and_lists_audit_events() {
+        let inventory = Inventory::open_in_memory().unwrap();
+
+        let first = inventory
+            .record_audit_event("grant-sudo", "web@10.0.0.1", Some("via gpasswd"))
+            .unwrap();
+        assert_eq!(first.action, "grant-sudo");
+        assert_eq!(first.target, "web@10.0.0.1");
+        assert_eq!(first.detail.as_deref(), Some("via gpasswd"));
+        assert!(!first.created_at.is_empty());
+
+        inventory
+            .record_audit_event("revoke-sudo", "web@10.0.0.1", None)
+            .unwrap();
+
+        let events = inventory.list_audit_events(10).unwrap();
+        assert_eq!(events.len(), 2);
+        assert_eq!(events[0].action, "revoke-sudo");
+        assert_eq!(inventory.list_audit_events(1).unwrap().len(), 1);
     }
 
     #[test]

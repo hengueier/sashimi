@@ -86,3 +86,34 @@
   flex-wrap: wrap;
   gap: 4px;
 }
+
+.rowActions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.dialogText {
+  margin: 0;
+  color: var(--cb-text-muted);
+  font-size: 13px;
+}
+
+.dialogError {
+  margin: var(--cb-space-3) 0 0;
+  padding: var(--cb-space-2) var(--cb-space-3);
+  border: 1px solid color-mix(in srgb, var(--cb-danger) 40%, transparent);
+  border-radius: var(--cb-radius-md);
+  background: color-mix(in srgb, var(--cb-danger) 8%, transparent);
+  color: var(--cb-danger);
+  font-size: 12px;
+}
+
+.dialogWarning {
+  margin: var(--cb-space-3) 0 0;
+  padding: var(--cb-space-2) var(--cb-space-3);
+  border: 1px solid color-mix(in srgb, var(--cb-warning) 40%, transparent);
+  border-radius: var(--cb-radius-md);
+  background: color-mix(in srgb, var(--cb-warning) 8%, transparent);
+  color: var(--cb-warning);
+  font-size: 12px;
+}

@@ -4,6 +4,7 @@ pub mod remote;
 pub mod runner;
 pub mod ssh;
 pub mod ssh_config;
+pub mod sudo;
 pub mod users;
 
 use serde::Serialize;
