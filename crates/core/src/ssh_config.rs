@@ -106,6 +106,9 @@ pub fn render(hosts: &[Host]) -> String {
         if host.port != 22 {
             output.push_str(&format!("    Port {}\n", host.port));
         }
+        if let Some(identity_file) = &host.identity_file {
+            output.push_str(&format!("    IdentityFile {identity_file}\n"));
+        }
     }
 
     output
@@ -181,6 +184,7 @@ mod tests {
             username: username.to_string(),
             auth_method: AuthMethod::Key,
             key_id: None,
+            identity_file: None,
             tags: Vec::new(),
             notes: String::new(),
             host_key_fingerprint: None,
@@ -261,14 +265,16 @@ Host real
 
     #[test]
     fn renders_inventory_as_ssh_config() {
-        let hosts = vec![
+        let mut hosts = vec![
             host("web-01", "10.0.0.10", "deploy", 22),
             host("web-01", "10.0.0.11", "deploy", 2222),
         ];
+        hosts[0].identity_file = Some("~/.ssh/id_ed25519".to_string());
 
         let rendered = render(&hosts);
 
         assert!(rendered.contains("Host web-01\n    HostName 10.0.0.10\n    User deploy\n"));
+        assert!(rendered.contains("    IdentityFile ~/.ssh/id_ed25519\n"));
         assert!(rendered.contains("Host web-01-2\n"));
         assert!(rendered.contains("    HostName 10.0.0.11\n"));
         assert!(rendered.contains("    Port 2222\n"));

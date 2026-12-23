@@ -90,6 +90,7 @@ export function ImportSshConfigDialog({
       username: entry.user ?? defaultUser.trim(),
       auth_method: "key",
       key_id: null,
+      identity_file: entry.identity_file,
       tags: ["importado"],
       notes: [
         `Importado de ${data.path}`,

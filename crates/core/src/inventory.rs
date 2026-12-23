@@ -10,10 +10,14 @@ use uuid::Uuid;
 
 use crate::error::{CoreError, Result};
 
-const MIGRATIONS: &[(i64, &str)] = &[(1, include_str!("../migrations/0001_init.sql"))];
+const MIGRATIONS: &[(i64, &str)] = &[
+    (1, include_str!("../migrations/0001_init.sql")),
+    (2, include_str!("../migrations/0002_host_identity.sql")),
+];
 
 const HOST_COLUMNS: &str = "id, label, hostname, port, username, auth_method, key_id, tags, \
-                           notes, host_key_fingerprint, last_seen_at, created_at, updated_at";
+                           notes, host_key_fingerprint, last_seen_at, created_at, updated_at, \
+                           identity_file";
 
 /// How the SSH connection to a host authenticates.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -57,6 +61,7 @@ pub struct Host {
     pub username: String,
     pub auth_method: AuthMethod,
     pub key_id: Option<String>,
+    pub identity_file: Option<String>,
     pub tags: Vec<String>,
     pub notes: String,
     pub host_key_fingerprint: Option<String>,
@@ -74,6 +79,7 @@ pub struct HostInput {
     pub username: String,
     pub auth_method: AuthMethod,
     pub key_id: Option<String>,
+    pub identity_file: Option<String>,
     pub tags: Vec<String>,
     pub notes: String,
 }
@@ -87,6 +93,7 @@ impl Default for HostInput {
             username: String::new(),
             auth_method: AuthMethod::default(),
             key_id: None,
+            identity_file: None,
             tags: Vec::new(),
             notes: String::new(),
         }
@@ -149,8 +156,8 @@ impl Inventory {
         let tags = serde_json::to_string(&input.tags)?;
         let conn = self.lock()?;
         conn.execute(
-            "INSERT INTO hosts (id, label, hostname, port, username, auth_method, key_id, tags, notes) \
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+            "INSERT INTO hosts (id, label, hostname, port, username, auth_method, key_id, tags, notes, identity_file) \
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
             params![
                 &id,
                 input.label,
@@ -161,6 +168,7 @@ impl Inventory {
                 input.key_id,
                 tags,
                 input.notes,
+                input.identity_file,
             ],
         )?;
         self.get(&conn, &id)
@@ -173,8 +181,8 @@ impl Inventory {
         let conn = self.lock()?;
         let changed = conn.execute(
             "UPDATE hosts SET label = ?1, hostname = ?2, port = ?3, username = ?4, \
-             auth_method = ?5, key_id = ?6, tags = ?7, notes = ?8, \
-             updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?9",
+             auth_method = ?5, key_id = ?6, tags = ?7, notes = ?8, identity_file = ?9, \
+             updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?10",
             params![
                 input.label,
                 input.hostname,
@@ -184,6 +192,7 @@ impl Inventory {
                 input.key_id,
                 tags,
                 input.notes,
+                input.identity_file,
                 id,
             ],
         )?;
@@ -196,6 +205,21 @@ impl Inventory {
     pub fn delete_host(&self, id: &str) -> Result<()> {
         let conn = self.lock()?;
         let changed = conn.execute("DELETE FROM hosts WHERE id = ?1", [id])?;
+        if changed == 0 {
+            return Err(CoreError::NotFound(id.to_string()));
+        }
+        Ok(())
+    }
+
+    /// Pins the host key on first contact and records the last successful connection.
+    pub fn record_connection(&self, id: &str, host_key_fingerprint: &str) -> Result<()> {
+        let conn = self.lock()?;
+        let changed = conn.execute(
+            "UPDATE hosts SET host_key_fingerprint = COALESCE(host_key_fingerprint, ?1), \
+             last_seen_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), \
+             updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?2",
+            params![host_key_fingerprint, id],
+        )?;
         if changed == 0 {
             return Err(CoreError::NotFound(id.to_string()));
         }
@@ -232,6 +256,10 @@ fn normalized(mut input: HostInput) -> HostInput {
     input.username = input.username.trim().to_string();
     input.notes = input.notes.trim().to_string();
     input.key_id = input.key_id.filter(|key| !key.trim().is_empty());
+    input.identity_file = input
+        .identity_file
+        .map(|path| path.trim().to_string())
+        .filter(|path| !path.is_empty());
     input.tags = input
         .tags
         .into_iter()
@@ -283,6 +311,7 @@ fn row_to_host(row: &Row<'_>) -> rusqlite::Result<Host> {
         username: row.get("username")?,
         auth_method,
         key_id: row.get("key_id")?,
+        identity_file: row.get("identity_file")?,
         tags,
         notes: row.get("notes")?,
         host_key_fingerprint: row.get("host_key_fingerprint")?,
@@ -301,6 +330,7 @@ mod tests {
             label: "  web-01 ".into(),
             hostname: " 10.0.0.10 ".into(),
             username: "admin".into(),
+            identity_file: Some(" ~/.ssh/id_ed25519 ".into()),
             tags: vec![" web ".into(), "".into(), "prod".into()],
             notes: " máquina de produção ".into(),
             ..HostInput::default()
@@ -317,6 +347,7 @@ mod tests {
         assert_eq!(host.port, 22);
         assert_eq!(host.tags, vec!["web", "prod"]);
         assert_eq!(host.notes, "máquina de produção");
+        assert_eq!(host.identity_file.as_deref(), Some("~/.ssh/id_ed25519"));
         assert_eq!(host.auth_method, AuthMethod::Key);
         assert!(!host.id.is_empty());
 
@@ -405,6 +436,31 @@ mod tests {
                 Err(CoreError::Validation(_))
             ));
         }
+    }
+
+    #[test]
+    fn records_connection_and_pins_first_fingerprint() {
+        let inventory = Inventory::open_in_memory().unwrap();
+        let host = inventory.create_host(sample()).unwrap();
+        assert!(host.host_key_fingerprint.is_none());
+
+        inventory.record_connection(&host.id, "SHA256:aaa").unwrap();
+        let pinned = inventory.get_host(&host.id).unwrap();
+        assert_eq!(pinned.host_key_fingerprint.as_deref(), Some("SHA256:aaa"));
+        assert!(pinned.last_seen_at.is_some());
+
+        // A later fingerprint never overwrites the pinned one.
+        inventory.record_connection(&host.id, "SHA256:bbb").unwrap();
+        let still_pinned = inventory.get_host(&host.id).unwrap();
+        assert_eq!(
+            still_pinned.host_key_fingerprint.as_deref(),
+            Some("SHA256:aaa")
+        );
+
+        assert!(matches!(
+            inventory.record_connection("missing", "SHA256:ccc"),
+            Err(CoreError::NotFound(_))
+        ));
     }
 
     #[test]

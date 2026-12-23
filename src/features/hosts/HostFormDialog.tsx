@@ -20,6 +20,7 @@ interface FormValues {
   port: string;
   username: string;
   authMethod: AuthMethod;
+  identityFile: string;
   tags: string;
   notes: string;
 }
@@ -30,6 +31,7 @@ const emptyValues: FormValues = {
   port: "22",
   username: "",
   authMethod: "key",
+  identityFile: "",
   tags: "",
   notes: "",
 };
@@ -41,6 +43,7 @@ function fromHost(host: Host): FormValues {
     port: String(host.port),
     username: host.username,
     authMethod: host.auth_method,
+    identityFile: host.identity_file ?? "",
     tags: host.tags.join(", "),
     notes: host.notes,
   };
@@ -84,6 +87,7 @@ export function HostFormDialog({ open, onOpenChange, host }: HostFormDialogProps
       username: values.username,
       auth_method: values.authMethod,
       key_id: host?.key_id ?? null,
+      identity_file: values.identityFile.trim() || null,
       tags: values.tags
         .split(",")
         .map((tag) => tag.trim())
@@ -189,6 +193,20 @@ export function HostFormDialog({ open, onOpenChange, host }: HostFormDialogProps
             />
           </Field>
         </div>
+
+        <Field
+          label="Arquivo de chave"
+          htmlFor="host-identity"
+          hint="Caminho local da chave privada. Vazio usa o ssh-agent."
+        >
+          <Input
+            id="host-identity"
+            value={values.identityFile}
+            onChange={(event) => set("identityFile", event.target.value)}
+            placeholder="~/.ssh/id_ed25519"
+            className={styles.mono}
+          />
+        </Field>
 
         <Field label="Observações" htmlFor="host-notes">
           <Textarea

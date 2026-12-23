@@ -24,6 +24,14 @@ function timestamp(): string {
   return new Date().toISOString();
 }
 
+function hash(value: string): number {
+  let result = 0;
+  for (let index = 0; index < value.length; index += 1) {
+    result = (result * 31 + value.charCodeAt(index)) >>> 0;
+  }
+  return result;
+}
+
 function validate(input: HostInput): void {
   if (!input.label.trim()) throw { message: "invalid input: label is required" };
   if (!input.hostname.trim()) throw { message: "invalid input: hostname is required" };
@@ -143,6 +151,20 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
 
     case "save_ssh_config_export":
       return String(args?.path ?? "") as T;
+
+    case "check_host": {
+      const host = hosts.find((item) => item.id === args?.id);
+      if (!host) throw { message: `host not found: ${String(args?.id)}` };
+      const seed = hash(host.id);
+      await new Promise((resolve) => setTimeout(resolve, 250 + (seed % 450)));
+      if (seed % 7 === 0) {
+        throw { message: "demo: conexão recusada" };
+      }
+      return {
+        host_key_fingerprint: `SHA256:demo-${host.id.slice(0, 8)}`,
+        latency_ms: 20 + (seed % 120),
+      } as T;
+    }
 
     default:
       throw { message: `comando não suportado no modo demo: ${command}` };

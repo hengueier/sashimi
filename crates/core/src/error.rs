@@ -18,6 +18,19 @@ pub enum CoreError {
     #[error("host not found: {0}")]
     NotFound(String),
 
+    #[error("ssh error: {0}")]
+    Ssh(String),
+
+    #[error("authentication failed for {user}@{host}")]
+    AuthenticationFailed { user: String, host: String },
+
+    #[error("host key mismatch for {host}: expected {expected}, got {actual}")]
+    HostKeyMismatch {
+        host: String,
+        expected: String,
+        actual: String,
+    },
+
     #[error("internal lock poisoned")]
     LockPoisoned,
 }
