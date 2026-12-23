@@ -25,6 +25,7 @@ export function HostsPage() {
   const [deleting, setDeleting] = useState<Host | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  const [selectionMode, setSelectionMode] = useState(false);
   const [selectedHostId, setSelectedHostId] = useState<string | null>(null);
   const [batchOpen, setBatchOpen] = useState(false);
   const [batchError, setBatchError] = useState<string | null>(null);
@@ -84,11 +85,17 @@ export function HostsPage() {
     setSelected(allSelected ? new Set() : new Set(data.map((host) => host.id)));
   }
 
+  function toggleSelectionMode() {
+    setSelectionMode((current) => !current);
+    setSelected(new Set());
+  }
+
   async function confirmBatchDelete() {
     try {
       await deleteHosts.mutateAsync([...selected]);
       setSelected(new Set());
       setBatchOpen(false);
+      setSelectionMode(false);
     } catch (error) {
       setBatchError(errorMessage(error));
     }
@@ -121,6 +128,9 @@ export function HostsPage() {
           <Button onClick={() => setExportOpen(true)}>
             <Upload size={14} aria-hidden="true" />
             Exportar
+          </Button>
+          <Button onClick={toggleSelectionMode} disabled={count === 0}>
+            {selectionMode ? "Sair da seleção" : "Selecionar"}
           </Button>
           <Button variant="primary" onClick={openCreate}>
             <Plus size={14} aria-hidden="true" />
@@ -157,7 +167,7 @@ export function HostsPage() {
             />
           )}
 
-          {selected.size > 0 && (
+          {selectionMode && count > 0 && (
             <div className={styles.selectionBar}>
               <span className={styles.selectionCount}>
                 {selected.size} {selected.size === 1 ? "selecionada" : "selecionadas"}
@@ -168,6 +178,7 @@ export function HostsPage() {
               <Button
                 size="sm"
                 variant="danger"
+                disabled={selected.size === 0}
                 onClick={() => {
                   setBatchError(null);
                   setBatchOpen(true);
@@ -184,20 +195,22 @@ export function HostsPage() {
               <table className={styles.table}>
                 <thead>
                   <tr>
-                    <th className={styles.checkCell}>
-                      <input
-                        type="checkbox"
-                        className={styles.checkbox}
-                        checked={allSelected}
-                        ref={(element) => {
-                          if (element) {
-                            element.indeterminate = someSelected;
-                          }
-                        }}
-                        onChange={toggleAll}
-                        aria-label="Selecionar todas as máquinas"
-                      />
-                    </th>
+                    {selectionMode && (
+                      <th className={styles.checkCell}>
+                        <input
+                          type="checkbox"
+                          className={styles.checkbox}
+                          checked={allSelected}
+                          ref={(element) => {
+                            if (element) {
+                              element.indeterminate = someSelected;
+                            }
+                          }}
+                          onChange={toggleAll}
+                          aria-label="Selecionar todas as máquinas"
+                        />
+                      </th>
+                    )}
                     <th>Máquina</th>
                     <th>Usuário</th>
                     <th>Autenticação</th>
@@ -209,15 +222,17 @@ export function HostsPage() {
                 <tbody>
                   {hosts.data.map((host) => (
                     <tr key={host.id}>
-                      <td className={styles.checkCell}>
-                        <input
-                          type="checkbox"
-                          className={styles.checkbox}
-                          checked={selected.has(host.id)}
-                          onChange={() => toggle(host.id)}
-                          aria-label={`Selecionar ${host.label}`}
-                        />
-                      </td>
+                      {selectionMode && (
+                        <td className={styles.checkCell}>
+                          <input
+                            type="checkbox"
+                            className={styles.checkbox}
+                            checked={selected.has(host.id)}
+                            onChange={() => toggle(host.id)}
+                            aria-label={`Selecionar ${host.label}`}
+                          />
+                        </td>
+                      )}
                       <td>
                         <button
                           type="button"
