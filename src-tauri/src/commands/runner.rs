@@ -23,7 +23,7 @@ const MAX_OUTPUT_BYTES: usize = 512 * 1024;
 
 /// Events emitted while a command run progresses.
 #[derive(Debug, Clone, Serialize)]
-#[serde(tag = "type", rename_all = "camelCase")]
+#[serde(tag = "type", rename_all = "camelCase", rename_all_fields = "camelCase")]
 enum RunEvent {
     Started {
         run_id: String,
@@ -278,4 +278,26 @@ fn finish(
 
 fn emit(app: &AppHandle, event: RunEvent) {
     let _ = app.emit(RUN_EVENT, event);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn run_events_serialize_with_camel_case_fields() {
+        let event = RunEvent::HostOutput {
+            run_id: "run-1".into(),
+            host_id: "host-1".into(),
+            stream: StreamKind::Stdout,
+            chunk: "ok".into(),
+        };
+
+        let json = serde_json::to_value(&event).unwrap();
+
+        assert_eq!(json["type"], "hostOutput");
+        assert_eq!(json["runId"], "run-1");
+        assert_eq!(json["hostId"], "host-1");
+        assert_eq!(json["stream"], "stdout");
+    }
 }
