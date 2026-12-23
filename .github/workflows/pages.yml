@@ -1,3 +1,4 @@
+# Deploys the static site in site/ to GitHub Pages.
 name: Deploy site
 
 on:
