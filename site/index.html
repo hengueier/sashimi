@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sashimi · console SSH para sysadmins</title>
+    <meta
+      name="description"
+      content="Console desktop para administrar máquinas Debian-based via SSH: inventário, comandos em lote, sudo, agendamentos, chaves, snippets e SFTP."
+    />
+    <link rel="icon" type="image/svg+xml" href="assets/sashimi-mark.svg" />
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./">
+        <img src="assets/sashimi-mark.svg" alt="" />
+        Sashimi
+      </a>
+      <nav>
+        <a href="docs/">Docs</a>
+        <a href="https://github.com/hengueier/sashimi">GitHub</a>
+        <a href="#apoie">Apoie</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <img class="hero-logo" src="assets/sashimi-mark.svg" alt="Logo do Sashimi" />
+        <p class="eyebrow">Tauri · Rust · React · SSH</p>
+        <h1>Administre suas máquinas<br />como um chef.</h1>
+        <p class="lead">
+          Inventário SSH, comandos em lote, gestão de sudo, agendamentos, chaves, snippets e
+          arquivos remotos em um console desktop só seu. Tudo local, nada passa por servidor
+          intermediário.
+        </p>
+        <div class="cta">
+          <a class="button primary" href="#instalacao">Instalar</a>
+          <a class="button" href="docs/">Ler a documentação</a>
+          <a class="button" href="https://github.com/hengueier/sashimi">Ver no GitHub</a>
+        </div>
+
+        <pre class="terminal"><span class="prompt">$</span> sashimi --check prod-*
+<span class="ok">✔</span> prod-web-01     online · 42 ms
+<span class="ok">✔</span> prod-db-01      online · 87 ms
+<span class="warn">▲</span> prod-cache-01   sudo expira em 12m
+<span class="prompt">$</span> <span class="cursor">▌</span></pre>
+      </section>
+
+      <section id="features">
+        <h2>O dia a dia de infra em um só lugar</h2>
+        <p class="section-lead">
+          Feito para quem vive entre terminais, chaves e servidores Debian-based.
+        </p>
+        <div class="grid">
+          <article class="card">
+            <span class="icon">[ssh]</span>
+            <h3>Inventário de máquinas</h3>
+            <p>Cadastre hosts com tags, notas e status online/offline com latência.</p>
+          </article>
+          <article class="card">
+            <span class="icon">[config]</span>
+            <h3>Importa ~/.ssh/config</h3>
+            <p>Resolve blocos por prefixo, curingas, negações e Include como o OpenSSH.</p>
+          </article>
+          <article class="card">
+            <span class="icon">[run]</span>
+            <h3>Comandos em lote</h3>
+            <p>Execute em várias máquinas em paralelo com saída ao vivo e cancelamento.</p>
+          </article>
+          <article class="card">
+            <span class="icon">[sudo]</span>
+            <h3>Sudo sob controle</h3>
+            <p>Conceda/revogue sudo e agende a revogação automática por tempo.</p>
+          </article>
+          <article class="card">
+            <span class="icon">[cron]</span>
+            <h3>Agendamentos remotos</h3>
+            <p>Comandos pontuais via systemd que rodam mesmo com o app fechado.</p>
+          </article>
+          <article class="card">
+            <span class="icon">[keys]</span>
+            <h3>Chaves SSH</h3>
+            <p>Gere, teste, instale em hosts e exclua chaves com proteção de uso.</p>
+          </article>
+          <article class="card">
+            <span class="icon">[sftp]</span>
+            <h3>Arquivos remotos</h3>
+            <p>Navegue e edite arquivos via SFTP sem sair do console.</p>
+          </article>
+          <article class="card">
+            <span class="icon">[audit]</span>
+            <h3>Auditoria local</h3>
+            <p>Histórico das operações privilegiadas, com segredos fora do banco.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="instalacao">
+        <h2>Instalação</h2>
+        <p class="section-lead">Linux Debian-based. Baixe os artefatos em Releases.</p>
+        <div class="install-grid">
+          <div class="card">
+            <h3>.deb (Debian / Ubuntu)</h3>
+            <pre><code>sudo apt install ./Sashimi_0.1.0_amd64.deb</code></pre>
+          </div>
+          <div class="card">
+            <h3>AppImage</h3>
+            <pre><code>chmod +x Sashimi_0.1.0_amd64.AppImage
+./Sashimi_0.1.0_amd64.AppImage</code></pre>
+          </div>
+        </div>
+        <p class="muted">
+          Releases em <a href="https://github.com/hengueier/sashimi/releases">github.com/hengueier/sashimi/releases</a>.
+        </p>
+      </section>
+
+      <section class="support" id="apoie">
+        <h2>Apoie o projeto</h2>
+        <p>
+          O Sashimi é gratuito e open source. Se ele economiza seu tempo, considere apoiar o
+          desenvolvimento: links de doação em breve, e uma estrela no GitHub já ajuda muito.
+        </p>
+        <a class="button" href="https://github.com/hengueier/sashimi">Deixar uma estrela ⭐</a>
+      </section>
+    </main>
+
+    <footer>
+      Sashimi © 2026 Hengueier · <a href="https://github.com/hengueier/sashimi/blob/master/LICENSE">MIT</a> ·
+      <a href="https://github.com/hengueier/sashimi">GitHub</a> ·
+      <a href="docs/">Documentação</a>
+    </footer>
+  </body>
+</html>

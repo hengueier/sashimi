@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Documentação · Sashimi</title>
+    <meta name="description" content="Guia de uso do Sashimi: inventário SSH, runner, sudo, agendamentos, chaves, snippets e SFTP." />
+    <link rel="icon" type="image/svg+xml" href="../assets/sashimi-mark.svg" />
+    <link rel="stylesheet" href="../assets/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="../">
+        <img src="../assets/sashimi-mark.svg" alt="" />
+        Sashimi
+      </a>
+      <nav>
+        <a href="../">Início</a>
+        <a href="https://github.com/hengueier/sashimi">GitHub</a>
+      </nav>
+    </header>
+
+    <main class="docs-layout">
+      <nav class="docs-nav" aria-label="Seções da documentação">
+        <strong>Documentação</strong>
+        <a href="#instalacao">Instalação</a>
+        <a href="#primeiro-host">Primeiro host</a>
+        <a href="#ssh-config">Importar ~/.ssh/config</a>
+        <a href="#runner">Execuções</a>
+        <a href="#usuarios">Usuários e sudo</a>
+        <a href="#agendamentos">Agendamentos</a>
+        <a href="#chaves">Chaves SSH</a>
+        <a href="#snippets">Snippets</a>
+        <a href="#arquivos">Arquivos (SFTP)</a>
+        <a href="#seguranca">Segurança</a>
+        <a href="#fonte">Compilar do fonte</a>
+      </nav>
+
+      <article class="prose">
+        <h1>Documentação</h1>
+        <p>
+          Sashimi é um console desktop Linux para administrar máquinas Debian-based via SSH.
+          Esta página cobre o fluxo do dia a dia; contribuição e convenções internas ficam no
+          <a href="https://github.com/hengueier/sashimi/tree/master/docs">/docs do repositório</a>.
+        </p>
+
+        <h2 id="instalacao">Instalação</h2>
+        <p>Baixe o <code>.deb</code> ou o AppImage na página de Releases.</p>
+        <pre><code>sudo apt install ./Sashimi_0.1.0_amd64.deb
+
+# ou
+chmod +x Sashimi_0.1.0_amd64.AppImage
+./Sashimi_0.1.0_amd64.AppImage</code></pre>
+        <p>Requisitos: Linux com WebKitGTK 4.1 (o .deb resolve as dependências) e <code>openssh-client</code>.</p>
+
+        <h2 id="primeiro-host">Primeiro host</h2>
+        <ol>
+          <li>Abra <strong>Máquinas</strong> e clique em <strong>Nova máquina</strong>.</li>
+          <li>Informe apelido, host (IP ou domínio), porta, usuário SSH e o método de autenticação.</li>
+          <li>Para chave, liste um ou mais arquivos de chave (um por linha) ou deixe vazio para usar o ssh-agent.</li>
+          <li>Clique no nome da máquina para abrir o detalhe; ali ficam as abas de usuários, arquivos e agendamentos.</li>
+        </ol>
+        <p>
+          O painel de status à direita verifica a conexão ao entrar e a cada 30 segundos. A host
+          key é confiada no primeiro acesso e comparada nas próximas conexões.
+        </p>
+
+        <h2 id="ssh-config">Importar ~/.ssh/config</h2>
+        <p>
+          Em <strong>Máquinas → Importar</strong>, o app lê seu <code>~/.ssh/config</code> e resolve
+          cada alias concreto com a semântica do OpenSSH:
+        </p>
+        <ul>
+          <li>Blocos por prefixo/curinga (<code>Host prod-*</code>) aplicam-se aos hosts que casam.</li>
+          <li>O primeiro valor obtido vence (a ordem do arquivo importa), como no ssh.</li>
+          <li><code>Include</code> é seguido recursivamente, com globs.</li>
+          <li>Blocos <code>Match</code> são ignorados.</li>
+        </ul>
+        <p>Escolha o que importar; entradas já existentes no inventário aparecem como “já existe”.</p>
+
+        <h2 id="runner">Execuções</h2>
+        <p>
+          Selecione uma ou várias máquinas, escreva o comando e execute. A saída é transmitida ao
+          vivo por host, com exit code, duração e cancelamento. Até 4 hosts rodam em paralelo.
+        </p>
+        <pre><code>uptime && df -h</code></pre>
+        <p>Você também pode carregar um snippet salvo no campo de comando.</p>
+
+        <h2 id="usuarios">Usuários e sudo</h2>
+        <p>
+          A aba <strong>Usuários</strong> lista as contas humanas do host (UID ≥ 1000, shell de
+          login) com grupos e o status real de sudo (<code>sudo -l -U</code>).
+        </p>
+        <ul>
+          <li><strong>Conceder/Revogar</strong>: altera o grupo <code>sudo</code> via <code>gpasswd</code>. Vale para novas sessões.</li>
+          <li><strong>Sudo por tempo</strong>: concede agora e agenda a revogação com um timer systemd persistente no host, que expira mesmo com o app fechado e sobrevive a reboot.</li>
+          <li>Revogar manualmente também remove o timer pendente.</li>
+        </ul>
+        <div class="note">
+          As operações privilegiadas usam a senha de sudo do host, guardada no keyring do sistema
+          (aba Visão geral → Credencial sudo). Ela nunca vai para argv, banco ou logs.
+        </div>
+
+        <h2 id="agendamentos">Agendamentos</h2>
+        <p>
+          Na aba <strong>Agendamentos</strong> você agenda um comando pontual para rodar na
+          máquina. O job é executado pelo systemd como o usuário administrador do host, com
+          persistência (se a máquina estava desligada, roda ao ligar). É possível ver logs, rodar
+          agora e cancelar.
+        </p>
+        <div class="note">
+          Comandos agendados que precisam de privilégio só funcionam com <code>sudo -n</code>
+          (NOPASSWD), porque não há interação para digitar senha.
+        </div>
+
+        <h2 id="chaves">Chaves SSH</h2>
+        <p>
+          A página <strong>Chaves SSH</strong> lista as chaves de <code>~/.ssh</code>, mostra
+          fingerprint e em quais máquinas estão em uso. Ações:
+        </p>
+        <ul>
+          <li><strong>Gerar</strong> um par ed25519 (sem passphrase).</li>
+          <li><strong>Copiar</strong> a chave pública.</li>
+          <li><strong>Testar</strong> a chave contra um host específico.</li>
+          <li><strong>Instalar</strong> em uma ou várias máquinas (authorized_keys idempotente, permissões 700/600).</li>
+          <li><strong>Excluir</strong>, apenas se nenhum host estiver usando.</li>
+        </ul>
+
+        <h2 id="snippets">Snippets</h2>
+        <p>
+          Salve comandos frequentes com nome e comando. No runner, o seletor de snippet preenche o
+          campo de comando para editar antes de executar.
+        </p>
+
+        <h2 id="arquivos">Arquivos (SFTP)</h2>
+        <p>
+          No detalhe do host, a aba <strong>Arquivos</strong> navega pelo sistema remoto via SFTP:
+          breadcrumb, listagem com tamanhos, criação implícita ao salvar. Abrir um arquivo mostra o
+          editor; salvar sobrescreve o conteúdo. Arquivos acima de 512 KB não são abertos no editor.
+        </p>
+
+        <h2 id="seguranca">Segurança</h2>
+        <ul>
+          <li>Senhas (SSH e sudo) ficam no keyring do sistema, nunca no SQLite.</li>
+          <li>Host keys são verificadas (TOFU) e uma divergência bloqueia a conexão.</li>
+          <li>Senha de sudo é enviada por stdin e zerada da memória após o uso.</li>
+          <li>Operações privilegiadas são registradas na auditoria local (Configurações → Auditoria).</li>
+          <li>O banco local fica em <code>~/.local/share/dev.sashimi.desktop/sashimi.db</code>.</li>
+        </ul>
+
+        <h2 id="fonte">Compilar do fonte</h2>
+        <pre><code>sudo apt install libwebkit2gtk-4.1-dev build-essential libssl-dev \
+  libayatana-appindicator3-dev librsvg2-dev openssh-client
+npm install
+npm run tauri dev     # desenvolvimento
+npm run tauri build   # .deb + AppImage</code></pre>
+        <p>
+          Código em <a href="https://github.com/hengueier/sashimi">github.com/hengueier/sashimi</a>.
+          Contribuições são bem-vindas: leia <code>AGENTS.md</code> e <code>docs/</code> antes.
+        </p>
+      </article>
+    </main>
+
+    <footer>
+      Sashimi © 2026 Hengueier · <a href="https://github.com/hengueier/sashimi/blob/master/LICENSE">MIT</a> ·
+      <a href="../">Início</a>
+    </footer>
+  </body>
+</html>
