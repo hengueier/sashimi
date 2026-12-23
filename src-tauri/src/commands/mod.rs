@@ -1,4 +1,5 @@
 pub mod inventory;
+pub mod runner;
 pub mod ssh;
 pub mod ssh_config;
 
