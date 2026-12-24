@@ -55,6 +55,16 @@ jobs:
           cargo test -p sashimi
       - name: Build bundles
         run: npm run tauri build
+      - name: Rename bundles
+        shell: bash
+        run: |
+          set -euo pipefail
+          for asset in target/release/bundle/deb/Sashimi_*.deb target/release/bundle/appimage/Sashimi_*.AppImage; do
+            [[ -e "$asset" ]] || continue
+            dir="$(dirname "$asset")"
+            base="$(basename "$asset")"
+            mv "$asset" "$dir/SaSHimi_${base#Sashimi_}"
+          done
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -70,7 +80,7 @@ jobs:
           else
             gh release create "$tag" "${assets[@]}" \
               --repo "$GITHUB_REPOSITORY" \
-              --title "Sashimi ${tag#v}" \
+              --title "SaSHimi ${tag#v}" \
               --generate-notes \
               --verify-tag
           fi

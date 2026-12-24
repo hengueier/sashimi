@@ -172,7 +172,7 @@ timer="/etc/systemd/system/sashimi-sudo-revoke-$user.timer"
 expiry=$(date -d "+$minutes minutes" '+%Y-%m-%d %H:%M:%S')
 cat > "$service" <<EOF
 [Unit]
-Description=Sashimi: revogar sudo temporario de $user
+Description=SaSHimi: revogar sudo temporario de $user
 
 [Service]
 Type=oneshot
@@ -180,7 +180,7 @@ ExecStart={GPASSWD} -d $user sudo
 EOF
 cat > "$timer" <<EOF
 [Unit]
-Description=Sashimi: expiracao do sudo de $user
+Description=SaSHimi: expiracao do sudo de $user
 
 [Timer]
 OnCalendar=$expiry

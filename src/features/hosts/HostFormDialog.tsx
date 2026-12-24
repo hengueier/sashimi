@@ -115,7 +115,7 @@ export function HostFormDialog({ open, onOpenChange, host }: HostFormDialogProps
       open={open}
       onOpenChange={onOpenChange}
       title={host ? "Editar máquina" : "Nova máquina"}
-      description="Dados de conexão usados pelo Sashimi para acessar o host."
+      description="Dados de conexão usados pelo SaSHimi para acessar o host."
       footer={
         <>
           <Button onClick={() => onOpenChange(false)} disabled={saving}>

@@ -56,8 +56,8 @@ const DEFAULT_DEMO_KEYS: LocalSshKey[] = [
     name: "id_ed25519",
     private_path: "~/.ssh/id_ed25519",
     public_path: "~/.ssh/id_ed25519.pub",
-    public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDemoSashimiKey demo@sashimi",
-    fingerprint: "SHA256:demoEd25519Sashimi",
+    public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDemoSaSHimiKey demo@sashimi",
+    fingerprint: "SHA256:demoEd25519SaSHimi",
     comment: "demo@sashimi",
   },
 ];
@@ -181,7 +181,7 @@ function sortHosts(hosts: Host[]): Host[] {
 
 function renderSshConfig(hosts: Host[]): string {
   const used = new Set<string>();
-  let output = "# Gerado pelo Sashimi (demo)\n";
+  let output = "# Gerado pelo SaSHimi (demo)\n";
 
   for (const host of hosts) {
     const base =

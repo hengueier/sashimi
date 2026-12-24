@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="src/assets/sashimi-mark.svg" width="112" alt="Sashimi" />
+  <img src="src/assets/sashimi-mark.svg" width="112" alt="SaSHimi" />
 </p>
 
-<h1 align="center">Sashimi</h1>
+<h1 align="center">SaSHimi</h1>
 
 <p align="center">
   <strong>Console desktop para administrar máquinas Debian-based via SSH.</strong><br/>
@@ -28,10 +28,10 @@
 
 ---
 
-## Por que Sashimi?
+## Por que SaSHimi?
 
 Sysadmin vive com meia dúzia de terminais abertos: um `ssh` para cada host, planilha de
-inventário, `sudoers` no editor, cron espalhado. O Sashimi junta isso num console
+inventário, `sudoers` no editor, cron espalhado. O SaSHimi junta isso num console
 desktop só seu, sem abrir mão do SSH de verdade:
 
 - **Tudo local**: o app fala SSH com as máquinas, nada passa por servidor intermediário.
@@ -74,7 +74,7 @@ sudo apt install sashimi
 ```
 
 Atualizações chegam pelo próprio APT (`sudo apt update && sudo apt upgrade`). O repositório é
-assinado pela chave Sashimi Archive (fingerprint
+assinado pela chave SaSHimi Archive (fingerprint
 `1896 424F ABCD B60E F539 A9FA 440C D385 22E6 BCE6`).
 
 ### Download direto (.deb ou AppImage)
@@ -83,11 +83,11 @@ Baixe os artefatos na página de [Releases](https://github.com/hengueier/sashimi
 
 ```bash
 # .deb (Debian/Ubuntu)
-sudo apt install ./Sashimi_<versão>_amd64.deb
+sudo apt install ./SaSHimi_<versão>_amd64.deb
 
 # AppImage
-chmod +x Sashimi_<versão>_amd64.AppImage
-./Sashimi_<versão>_amd64.AppImage
+chmod +x SaSHimi_<versão>_amd64.AppImage
+./SaSHimi_<versão>_amd64.AppImage
 ```
 
 ### Rodando do fonte
@@ -107,7 +107,7 @@ npm run tauri dev
 
 ## Apoie o projeto
 
-O Sashimi é gratuito e de código aberto. Se ele economiza seu tempo, considere apoiar:
+O SaSHimi é gratuito e de código aberto. Se ele economiza seu tempo, considere apoiar:
 
 - 💖 **[Patrocine pelo GitHub Sponsors](https://github.com/sponsors/hengueier)**
 - ⭐ Deixe uma estrela no repositório e compartilhe com outros sysadmins

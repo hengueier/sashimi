@@ -41,7 +41,7 @@ pub fn parse_file(
 
 pub fn render(hosts: &[Host]) -> String {
     let mut used = std::collections::HashSet::new();
-    let mut output = String::from("# Gerado pelo Sashimi\n");
+    let mut output = String::from("# Gerado pelo SaSHimi\n");
 
     for host in hosts {
         let alias = unique_alias(host, &mut used);

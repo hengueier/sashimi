@@ -43,7 +43,7 @@ export function AppShell({ active, onNavigate, children }: AppShellProps) {
       <aside className={styles.sidebar}>
         <div className={styles.brand}>
           <img src={markUrl} className={styles.brandMark} alt="" aria-hidden="true" />
-          <span>Sashimi</span>
+          <span>SaSHimi</span>
         </div>
 
         <nav className={styles.nav} aria-label="Seções">
