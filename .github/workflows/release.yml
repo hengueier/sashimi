@@ -1,0 +1,85 @@
+# Builds, tests and publishes a GitHub release for every v* tag, then
+# refreshes the signed APT repository on GitHub Pages.
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Verify tag matches project version
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME}"
+          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Tag $tag is not in vMAJOR.MINOR.PATCH format" >&2
+            exit 1
+          fi
+          version="${tag#v}"
+          versions=(
+            "$(jq -r '.version' package.json)"
+            "$(jq -r '.version' src-tauri/tauri.conf.json)"
+            "$(sed -n 's/^version = "\(.*\)"$/\1/p' src-tauri/Cargo.toml | head -n1)"
+            "$(sed -n 's/^version = "\(.*\)"$/\1/p' crates/core/Cargo.toml | head -n1)"
+          )
+          for found in "${versions[@]}"; do
+            if [[ "$found" != "$version" ]]; then
+              echo "Version mismatch: tag is $version but found $found" >&2
+              exit 1
+            fi
+          done
+          echo "Release version: $version"
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential curl file libayatana-appindicator3-dev \
+            libssl-dev libwebkit2gtk-4.1-dev libxdo-dev librsvg2-dev patchelf wget
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install frontend dependencies
+        run: npm ci
+      - name: Run tests
+        run: |
+          cargo test -p sashimi-core
+          cargo test -p sashimi
+      - name: Build bundles
+        run: npm run tauri build
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME}"
+          assets=(
+            target/release/bundle/deb/*.deb
+            target/release/bundle/appimage/*.AppImage
+          )
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$tag" "${assets[@]}" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "Sashimi ${tag#v}" \
+              --generate-notes \
+              --verify-tag
+          fi
+
+  pages:
+    needs: release
+    uses: ./.github/workflows/pages-deploy.yml
+    secrets: inherit
