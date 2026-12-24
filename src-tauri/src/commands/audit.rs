@@ -4,7 +4,6 @@ use tauri::State;
 use super::CommandError;
 use crate::AppState;
 
-/// Returns the most recent audit events, newest first.
 #[tauri::command]
 pub fn list_audit_events(
     state: State<'_, AppState>,

@@ -21,9 +21,12 @@ const RUN_EVENT: &str = "command-run";
 const MAX_CONCURRENT_HOSTS: usize = 4;
 const MAX_OUTPUT_BYTES: usize = 512 * 1024;
 
-/// Events emitted while a command run progresses.
 #[derive(Debug, Clone, Serialize)]
-#[serde(tag = "type", rename_all = "camelCase", rename_all_fields = "camelCase")]
+#[serde(
+    tag = "type",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase"
+)]
 enum RunEvent {
     Started {
         run_id: String,
@@ -59,8 +62,6 @@ enum StreamKind {
     Stderr,
 }
 
-/// Starts a command run in the background and returns its id immediately.
-/// Progress is delivered through the `command-run` event.
 #[tauri::command]
 pub fn start_command_run(
     app: AppHandle,
@@ -105,12 +106,8 @@ pub fn start_command_run(
     Ok(run_id)
 }
 
-/// Requests cancellation of a running command run.
 #[tauri::command]
-pub fn cancel_command_run(
-    state: State<'_, AppState>,
-    run_id: String,
-) -> Result<(), CommandError> {
+pub fn cancel_command_run(state: State<'_, AppState>, run_id: String) -> Result<(), CommandError> {
     let runs = state
         .runs
         .lock()

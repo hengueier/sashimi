@@ -18,13 +18,11 @@ fn ssh_dir(app: &AppHandle) -> Result<PathBuf, CommandError> {
     Ok(app.path().home_dir()?.join(".ssh"))
 }
 
-/// Lists the keys available in `~/.ssh`.
 #[tauri::command]
 pub fn list_ssh_keys(app: AppHandle) -> Result<Vec<LocalSshKey>, CommandError> {
     Ok(keys::list_keys(&ssh_dir(&app)?)?)
 }
 
-/// Generates a new ed25519 key pair in `~/.ssh`.
 #[tauri::command]
 pub fn generate_ssh_key(
     app: AppHandle,
@@ -34,7 +32,6 @@ pub fn generate_ssh_key(
     Ok(keys::generate_key(&ssh_dir(&app)?, &name, &comment)?)
 }
 
-/// Deletes a local key pair, refusing when a host still references it.
 #[tauri::command]
 pub fn delete_ssh_key(
     app: AppHandle,
@@ -69,7 +66,6 @@ pub fn delete_ssh_key(
     Ok(keys::delete_key(&dir, &name)?)
 }
 
-/// Checks connectivity to a host using one specific local key.
 #[tauri::command]
 pub async fn test_key_on_host(
     app: AppHandle,
@@ -100,7 +96,6 @@ pub async fn test_key_on_host(
     Ok(check)
 }
 
-/// Appends a public key to the host's `authorized_keys` (idempotent).
 #[tauri::command]
 pub async fn install_public_key(
     app: AppHandle,

@@ -16,7 +16,6 @@ use serde::Serialize;
 
 use sashimi_core::CoreError;
 
-/// Serializable error returned to the frontend by IPC commands.
 #[derive(Debug, Serialize)]
 pub struct CommandError {
     pub message: String,

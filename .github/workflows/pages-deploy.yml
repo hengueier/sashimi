@@ -1,5 +1,3 @@
-# Reusable workflow: builds the signed APT repository from published
-# releases and deploys the static site in site/ to GitHub Pages.
 name: Deploy Pages
 
 on:

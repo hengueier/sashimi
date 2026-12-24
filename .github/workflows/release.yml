@@ -1,6 +1,3 @@
-# Builds, tests and publishes a GitHub release for every v* tag.
-# A successful run triggers the Deploy site workflow (workflow_run), which
-# refreshes the signed APT repository on GitHub Pages from the default branch.
 name: Release
 
 on:

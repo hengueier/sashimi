@@ -1,5 +1,11 @@
 # Convenções de código
 
+## Estilo
+
+- **Sem comentários no código** (Rust, TypeScript, Sass, scripts e configurações).
+  Prefira encapsulamento e funções com nomes declarativos.
+- Se precisar explicar um bloco, extraia uma função ou renomeie conceitos.
+
 ## Git
 
 - **Nunca commitar direto na `master`.** Cada feature/fix/docs sai de um branch:

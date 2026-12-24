@@ -25,7 +25,6 @@ const HOST_COLUMNS: &str = "id, label, hostname, port, username, auth_method, ke
                            notes, host_key_fingerprint, last_seen_at, created_at, updated_at, \
                            identity_files";
 
-/// How the SSH connection to a host authenticates.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum AuthMethod {
@@ -57,7 +56,6 @@ impl FromStr for AuthMethod {
     }
 }
 
-/// A machine registered in the inventory.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Host {
     pub id: String,
@@ -76,7 +74,6 @@ pub struct Host {
     pub updated_at: String,
 }
 
-/// Data accepted when creating or updating a host.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct HostInput {
     pub label: String,
@@ -106,7 +103,6 @@ impl Default for HostInput {
     }
 }
 
-/// An entry in the local audit trail.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AuditEvent {
     pub id: String,
@@ -116,7 +112,6 @@ pub struct AuditEvent {
     pub created_at: String,
 }
 
-/// A saved command snippet.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Snippet {
     pub id: String,
@@ -126,20 +121,17 @@ pub struct Snippet {
     pub updated_at: String,
 }
 
-/// Data accepted when creating or updating a snippet.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SnippetInput {
     pub name: String,
     pub command: String,
 }
 
-/// SQLite-backed host inventory.
 pub struct Inventory {
     conn: Mutex<Connection>,
 }
 
 impl Inventory {
-    /// Opens (creating if needed) the inventory database at `path`.
     pub fn open(path: impl AsRef<Path>) -> Result<Self> {
         let path = path.as_ref();
         if let Some(parent) = path.parent() {
@@ -150,7 +142,6 @@ impl Inventory {
         Self::from_connection(Connection::open(path)?)
     }
 
-    /// Opens an ephemeral inventory, useful for tests.
     pub fn open_in_memory() -> Result<Self> {
         Self::from_connection(Connection::open_in_memory()?)
     }
@@ -246,8 +237,6 @@ impl Inventory {
         Ok(())
     }
 
-    /// Deletes several hosts at once. Returns how many rows were removed;
-    /// unknown ids are ignored.
     pub fn delete_hosts(&self, ids: &[String]) -> Result<usize> {
         if ids.is_empty() {
             return Ok(0);
@@ -259,7 +248,6 @@ impl Inventory {
         Ok(changed)
     }
 
-    /// Pins the host key on first contact and records the last successful connection.
     pub fn record_connection(&self, id: &str, host_key_fingerprint: &str) -> Result<()> {
         let conn = self.lock()?;
         let changed = conn.execute(
@@ -274,7 +262,6 @@ impl Inventory {
         Ok(())
     }
 
-    /// Appends an entry to the local audit trail.
     pub fn record_audit_event(
         &self,
         action: &str,
@@ -303,7 +290,6 @@ impl Inventory {
         .map_err(Into::into)
     }
 
-    /// Returns the most recent audit events, newest first.
     pub fn list_audit_events(&self, limit: u32) -> Result<Vec<AuditEvent>> {
         let conn = self.lock()?;
         let mut stmt = conn.prepare(
@@ -676,7 +662,6 @@ mod tests {
         assert_eq!(pinned.host_key_fingerprint.as_deref(), Some("SHA256:aaa"));
         assert!(pinned.last_seen_at.is_some());
 
-        // A later fingerprint never overwrites the pinned one.
         inventory.record_connection(&host.id, "SHA256:bbb").unwrap();
         let still_pinned = inventory.get_host(&host.id).unwrap();
         assert_eq!(

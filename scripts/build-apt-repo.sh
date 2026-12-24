@@ -1,9 +1,4 @@
 #!/usr/bin/env bash
-# Builds and signs the static APT repository served by GitHub Pages.
-#
-# Downloads every published release's .deb assets (or uses
-# SASHIMI_APT_SOURCE_DIR for local tests), lays out pool/ and dists/ under
-# site/apt, and signs the repository with the key in the APT_GPG_* secrets.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

@@ -1,11 +1,9 @@
 @use "./themes";
 
 :root {
-  // Typography
   --sashimi-font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
   --sashimi-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
 
-  // Geometry
   --sashimi-radius-sm: 4px;
   --sashimi-radius-md: 6px;
   --sashimi-radius-lg: 10px;
@@ -16,7 +14,6 @@
   --sashimi-space-5: 24px;
   --sashimi-space-6: 32px;
 
-  // Focus ring resolves against the active theme's accent.
   --sashimi-focus-ring: 0 0 0 3px
     color-mix(in srgb, var(--sashimi-accent) 30%, transparent);
 }

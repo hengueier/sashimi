@@ -9,7 +9,6 @@ use super::{
 };
 use crate::AppState;
 
-/// A one-off command scheduled on the host through a systemd timer.
 #[derive(Debug, Clone, Serialize)]
 pub struct RemoteJob {
     pub id: String,
@@ -21,7 +20,6 @@ pub struct RemoteJob {
     pub last_result: Option<String>,
 }
 
-/// Lists the scheduled jobs of a host.
 #[tauri::command]
 pub async fn list_remote_jobs(
     app: AppHandle,
@@ -33,7 +31,6 @@ pub async fn list_remote_jobs(
     Ok(parse_jobs(&output.stdout))
 }
 
-/// Schedules a one-off command. `run_at` is a Unix timestamp (seconds).
 #[tauri::command]
 pub async fn create_remote_job(
     app: AppHandle,
@@ -48,7 +45,9 @@ pub async fn create_remote_job(
     }
     let now = now_secs();
     if run_at <= now + 30 {
-        return Err(CommandError::new("agende para pelo menos 30 segundos no futuro"));
+        return Err(CommandError::new(
+            "agende para pelo menos 30 segundos no futuro",
+        ));
     }
     if run_at > now + 10 * 365 * 24 * 3600 {
         return Err(CommandError::new("data muito distante"));
@@ -73,7 +72,6 @@ pub async fn create_remote_job(
     Ok(job_id)
 }
 
-/// Cancels a scheduled job and removes its units.
 #[tauri::command]
 pub async fn cancel_remote_job(
     app: AppHandle,
@@ -96,7 +94,6 @@ pub async fn cancel_remote_job(
     Ok(())
 }
 
-/// Runs a scheduled job immediately.
 #[tauri::command]
 pub async fn run_remote_job_now(
     app: AppHandle,
@@ -117,7 +114,6 @@ pub async fn run_remote_job_now(
     ensure_success(output)
 }
 
-/// Returns the recent journal output of a scheduled job.
 #[tauri::command]
 pub async fn remote_job_logs(
     app: AppHandle,
@@ -349,7 +345,13 @@ mod tests {
 
     #[test]
     fn create_script_embeds_command_safely() {
-        let script = create_job_script("abc-123", "debian", "teste", "echo 'oi'; reboot", 1_800_000_000);
+        let script = create_job_script(
+            "abc-123",
+            "debian",
+            "teste",
+            "echo 'oi'; reboot",
+            1_800_000_000,
+        );
 
         let encoded = BASE64_STANDARD.encode(b"echo 'oi'; reboot");
         assert!(script.contains(&encoded));

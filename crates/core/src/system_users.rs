@@ -1,11 +1,7 @@
-//! Parsing of Unix account data gathered over SSH (`getent passwd|group`,
-//! `sudo -l -U`).
-
 use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
-/// A human account on a remote machine, with its sudo capabilities.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SystemUser {
     pub name: String,
@@ -14,14 +10,11 @@ pub struct SystemUser {
     pub shell: String,
     pub groups: Vec<String>,
     pub in_sudo_group: bool,
-    /// `None` when the sudo listing could not be checked.
     pub sudo_allowed: Option<bool>,
     pub sudo_nopasswd: bool,
     pub sudo_detail: Option<String>,
 }
 
-/// Joins `getent passwd` and `getent group` output into human users
-/// (UID >= 1000 with a login shell).
 pub fn parse_users(passwd: &str, groups: &str) -> Vec<SystemUser> {
     let (group_by_gid, memberships) = group_memberships(groups);
     let mut users = Vec::new();
@@ -70,8 +63,6 @@ pub fn parse_users(passwd: &str, groups: &str) -> Vec<SystemUser> {
     users
 }
 
-/// Merges `sudo -l -U <user>` output into the users. The listing is expected
-/// in the `## <user>` section format produced by the remote script.
 pub fn apply_sudo_status(users: &mut [SystemUser], listing: &str) {
     let mut sections: Vec<(String, String)> = Vec::new();
     let mut current: Option<(String, String)> = None;
@@ -141,8 +132,6 @@ fn is_login_shell(shell: &str) -> bool {
     !shell.is_empty() && !shell.ends_with("nologin") && !shell.ends_with("false")
 }
 
-/// Conservative check for a Unix login name (useradd rules), used before
-/// interpolating a user into privileged commands.
 pub fn is_valid_username(name: &str) -> bool {
     if name.is_empty() || name.len() > 32 {
         return false;

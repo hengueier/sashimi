@@ -1,8 +1,3 @@
-//! SSH connectivity checks built on russh.
-//!
-//! Credentials are never logged: [`SshAuth`] has a redacted `Debug` and the
-//! password variant is only forwarded to the SSH session.
-
 use std::{
     fmt,
     path::PathBuf,
@@ -26,7 +21,6 @@ use crate::error::{CoreError, Result};
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
 const INACTIVITY_TIMEOUT: Duration = Duration::from_secs(30);
 
-/// A machine to connect to, plus the host key we already trust (if any).
 #[derive(Debug, Clone, Copy)]
 pub struct SshTarget<'a> {
     pub hostname: &'a str,
@@ -35,20 +29,17 @@ pub struct SshTarget<'a> {
     pub known_host_fingerprint: Option<&'a str>,
 }
 
-/// Authentication material for a connection attempt.
 #[derive(Clone, Default)]
 pub enum SshAuth {
-    /// Use the keys loaded in the running ssh-agent.
     #[default]
     Agent,
-    /// Try each private key file in order (optionally passphrase protected),
-    /// mirroring OpenSSH's additive `IdentityFile`.
     KeyFiles {
         paths: Vec<PathBuf>,
         passphrase: Option<String>,
     },
-    /// Use password authentication.
-    Password { password: Zeroizing<String> },
+    Password {
+        password: Zeroizing<String>,
+    },
 }
 
 impl fmt::Debug for SshAuth {
@@ -65,30 +56,24 @@ impl fmt::Debug for SshAuth {
     }
 }
 
-/// Result of a successful connectivity check.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ConnectionCheck {
     pub host_key_fingerprint: String,
     pub latency_ms: u64,
 }
 
-/// Which stream a remote command wrote to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CommandStream {
     Stdout,
     Stderr,
 }
 
-/// Final state of a remote command.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CommandResult {
     pub exit_code: Option<u32>,
     pub duration_ms: u64,
 }
 
-/// Opens an SSH session, authenticates and reports latency plus the server's
-/// host key fingerprint. Host keys are trusted on first use and must match
-/// `target.known_host_fingerprint` afterwards.
 pub async fn check_connection(target: &SshTarget<'_>, auth: &SshAuth) -> Result<ConnectionCheck> {
     let started = Instant::now();
     let operation = async {
@@ -113,10 +98,6 @@ pub async fn check_connection(target: &SshTarget<'_>, auth: &SshAuth) -> Result<
     }
 }
 
-/// Streams the output of a remote command. Chunks are handed to `on_chunk` as
-/// they arrive; `cancel` is checked between messages and aborts the channel.
-/// When `stdin` is provided it is written to the command and the stream is
-/// closed afterwards (used for `sudo -S`, so passwords never reach argv).
 pub async fn exec_command_streaming<F>(
     target: &SshTarget<'_>,
     auth: &SshAuth,

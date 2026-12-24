@@ -9,7 +9,6 @@ use tauri::{AppHandle, Manager, State};
 use super::CommandError;
 use crate::AppState;
 
-/// Checks SSH connectivity for one host, pinning its host key on first contact.
 #[tauri::command]
 pub async fn check_host(
     app: AppHandle,
@@ -27,7 +26,6 @@ pub async fn check_host(
     Ok(check)
 }
 
-/// Resolves the authentication material stored for a host.
 pub(crate) fn build_auth(app: &AppHandle, host: &Host) -> Result<SshAuth, CommandError> {
     match host.auth_method {
         AuthMethod::Key => {

@@ -9,10 +9,9 @@ use super::{
 };
 use crate::AppState;
 
-const MAX_MINUTES: u32 = 43_200; // 30 days
+const MAX_MINUTES: u32 = 43_200;
 const GPASSWD: &str = "/usr/bin/gpasswd";
 
-/// A sudo grant that expires through a systemd timer on the host.
 #[derive(Debug, Clone, Serialize)]
 pub struct TimedSudoGrant {
     pub username: String,
@@ -21,7 +20,6 @@ pub struct TimedSudoGrant {
     pub expires_at: Option<String>,
 }
 
-/// Grants or revokes sudo (Debian `sudo` group) for a user on a host.
 #[tauri::command]
 pub async fn set_user_sudo(
     app: AppHandle,
@@ -45,7 +43,6 @@ pub async fn set_user_sudo(
     Ok(())
 }
 
-/// Grants sudo now and schedules its revocation with a persistent timer.
 #[tauri::command]
 pub async fn grant_timed_sudo(
     app: AppHandle,
@@ -73,7 +70,6 @@ pub async fn grant_timed_sudo(
     Ok(())
 }
 
-/// Cancels a pending timed grant and revokes sudo immediately.
 #[tauri::command]
 pub async fn cancel_timed_sudo(
     app: AppHandle,
@@ -95,7 +91,6 @@ pub async fn cancel_timed_sudo(
     Ok(())
 }
 
-/// Lists the timed sudo grants configured on the host.
 #[tauri::command]
 pub async fn list_timed_sudo(
     app: AppHandle,
@@ -115,7 +110,6 @@ fn require_valid_username(username: &str) -> Result<(), CommandError> {
     }
 }
 
-/// Runs a shell script as root through the host's stored sudo password.
 pub(crate) async fn run_sudo_script(
     app: &AppHandle,
     host: &Host,
@@ -126,7 +120,6 @@ pub(crate) async fn run_sudo_script(
     ensure_success(output)
 }
 
-/// Fails when a remote command did not exit successfully.
 pub(crate) fn ensure_success(output: RemoteOutput) -> Result<(), CommandError> {
     if output.exit_code != Some(0) {
         let detail = if output.stderr.trim().is_empty() {
@@ -142,7 +135,6 @@ pub(crate) fn ensure_success(output: RemoteOutput) -> Result<(), CommandError> {
     Ok(())
 }
 
-/// Runs a command with the host's stored sudo password over stdin.
 pub(crate) async fn run_sudo(
     app: &AppHandle,
     host: &Host,
