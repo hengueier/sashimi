@@ -12,6 +12,10 @@ src-tauri/gen/schemas/
 .opencode/
 docs/local/
 
+# generated APT repository metadata and packages
+site/apt/dists/
+site/apt/pool/
+
 # environment and secrets
 .env
 .env.*
