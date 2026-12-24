@@ -1,5 +1,3 @@
-//! Local SSH key management: listing, generating and reading keys in `~/.ssh`.
-
 use std::{
     path::{Path, PathBuf},
     process::Command,
@@ -9,7 +7,6 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::{CoreError, Result};
 
-/// A key pair present in the user's `~/.ssh` directory.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LocalSshKey {
     pub name: String,
@@ -20,7 +17,6 @@ pub struct LocalSshKey {
     pub comment: String,
 }
 
-/// Validates and normalizes an OpenSSH public key line.
 pub fn normalize_public_key(public_key: &str) -> Result<String> {
     let parsed = russh::keys::PublicKey::from_openssh(public_key.trim())
         .map_err(|err| CoreError::Validation(format!("chave pública inválida: {err}")))?;
@@ -29,7 +25,6 @@ pub fn normalize_public_key(public_key: &str) -> Result<String> {
         .map_err(|err| CoreError::Validation(format!("falha ao normalizar chave pública: {err}")))
 }
 
-/// Lists `*.pub` keys that have a matching private key, sorted by name.
 pub fn list_keys(ssh_dir: &Path) -> Result<Vec<LocalSshKey>> {
     let entries = match std::fs::read_dir(ssh_dir) {
         Ok(entries) => entries,
@@ -56,7 +51,6 @@ pub fn list_keys(ssh_dir: &Path) -> Result<Vec<LocalSshKey>> {
     Ok(keys)
 }
 
-/// Reads a key pair given its private key path.
 pub fn read_key(private_path: &Path) -> Result<LocalSshKey> {
     let name = private_path
         .file_name()
@@ -83,7 +77,6 @@ pub fn read_key(private_path: &Path) -> Result<LocalSshKey> {
     })
 }
 
-/// Generates a new ed25519 key pair with `ssh-keygen` (no passphrase).
 pub fn generate_key(ssh_dir: &Path, name: &str, comment: &str) -> Result<LocalSshKey> {
     if !is_valid_key_name(name) {
         return Err(CoreError::Validation(
@@ -115,7 +108,6 @@ pub fn generate_key(ssh_dir: &Path, name: &str, comment: &str) -> Result<LocalSs
     read_key(&private_path)
 }
 
-/// Deletes a key pair (private and public files) from `~/.ssh`.
 pub fn delete_key(ssh_dir: &Path, name: &str) -> Result<()> {
     if !is_valid_key_name(name) {
         return Err(CoreError::Validation(
@@ -148,7 +140,6 @@ fn public_path(private_path: &Path) -> PathBuf {
     PathBuf::from(path)
 }
 
-/// Rules for key file names inside `~/.ssh`.
 pub fn is_valid_key_name(name: &str) -> bool {
     !name.is_empty()
         && name.len() <= 64

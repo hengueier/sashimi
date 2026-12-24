@@ -65,7 +65,6 @@ export function StatusPanel({ hosts, onConfigure }: StatusPanelProps) {
     }
   }, [hosts, checkHost, queryClient]);
 
-  // Keep the interval callback pointing at the latest closure.
   const checkAllRef = useRef(checkAll);
   useEffect(() => {
     checkAllRef.current = checkAll;
@@ -73,7 +72,6 @@ export function StatusPanel({ hosts, onConfigure }: StatusPanelProps) {
 
   const hostIdsKey = useMemo(() => hosts.map((host) => host.id).join(","), [hosts]);
 
-  // Check on entry and refresh every 30s while the list is mounted.
   useEffect(() => {
     if (!hostIdsKey) return;
     void checkAllRef.current();

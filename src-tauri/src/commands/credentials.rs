@@ -85,20 +85,19 @@ fn has_secret(state: &AppState, id: &str, kind: &str) -> Result<bool, CommandErr
     match host_entry(id, kind)?.get_password().map(Zeroizing::new) {
         Ok(_) => Ok(true),
         Err(keyring::Error::NoEntry) => Ok(false),
-        Err(err) => Err(CommandError::new(format!(
-            "falha ao ler do keyring: {err}"
-        ))),
+        Err(err) => Err(CommandError::new(format!("falha ao ler do keyring: {err}"))),
     }
 }
 
 fn read_secret(host_id: &str, kind: &str, label: &str) -> Result<Zeroizing<String>, CommandError> {
-    match host_entry(host_id, kind)?.get_password().map(Zeroizing::new) {
+    match host_entry(host_id, kind)?
+        .get_password()
+        .map(Zeroizing::new)
+    {
         Ok(secret) => Ok(secret),
         Err(keyring::Error::NoEntry) => Err(CommandError::new(format!(
             "{label} não configurada para esta máquina"
         ))),
-        Err(err) => Err(CommandError::new(format!(
-            "falha ao ler do keyring: {err}"
-        ))),
+        Err(err) => Err(CommandError::new(format!("falha ao ler do keyring: {err}"))),
     }
 }

@@ -9,16 +9,15 @@ use sashimi_core::Inventory;
 use tauri::Manager;
 use tokio::sync::watch;
 
-/// Shared state available to IPC commands.
 pub struct AppState {
     pub inventory: Inventory,
-    /// Cancellation senders for command runs in progress, keyed by run id.
     pub runs: Arc<Mutex<HashMap<String, watch::Sender<bool>>>>,
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let data_dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&data_dir)?;
@@ -67,6 +66,12 @@ pub fn run() {
             commands::sftp::list_remote_dir,
             commands::sftp::read_remote_file,
             commands::sftp::write_remote_file,
+            commands::sftp::create_remote_file,
+            commands::sftp::create_remote_dir,
+            commands::sftp::rename_remote_path,
+            commands::sftp::delete_remote_path,
+            commands::sftp::upload_remote_file,
+            commands::sftp::download_remote_file,
             commands::ssh::check_host,
             commands::runner::start_command_run,
             commands::runner::cancel_command_run,
@@ -78,8 +83,6 @@ pub fn run() {
         .expect("error while running tauri application");
 }
 
-/// Copies the database from the old Cluster Buddy identity on first start, so
-/// the inventory survives the rename.
 fn migrate_legacy_database(
     app: &tauri::App,
     db_path: &std::path::Path,

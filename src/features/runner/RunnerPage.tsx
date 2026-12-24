@@ -158,7 +158,6 @@ export function RunnerPage() {
       initial[host.id] = emptyRun(host.label);
     }
 
-    // The id is generated here so events can't arrive before we know it.
     const id = crypto.randomUUID();
     runIdRef.current = id;
     setRunId(id);

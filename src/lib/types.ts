@@ -29,13 +29,11 @@ export interface HostInput {
   notes: string;
 }
 
-/** Result of a successful SSH connectivity check. */
 export interface ConnectionCheck {
   host_key_fingerprint: string;
   latency_ms: number;
 }
 
-/** One `Host` alias parsed from the user's OpenSSH config. */
 export interface SshConfigEntry {
   alias: string;
   hostname: string | null;
@@ -49,7 +47,6 @@ export interface SshConfigPreview {
   entries: SshConfigEntry[];
 }
 
-/** A human account on a remote machine, with its sudo capabilities. */
 export interface SystemUser {
   name: string;
   uid: number;
@@ -67,7 +64,6 @@ export interface SystemUsersReport {
   sudo_status_error: string | null;
 }
 
-/** Sudo grant that expires through a systemd timer on the host. */
 export interface TimedSudoGrant {
   username: string;
   active: boolean;
@@ -75,7 +71,6 @@ export interface TimedSudoGrant {
   expires_at: string | null;
 }
 
-/** One-off command scheduled on a host through a systemd timer. */
 export interface RemoteJob {
   id: string;
   name: string;
@@ -86,7 +81,6 @@ export interface RemoteJob {
   last_result: string | null;
 }
 
-/** A key pair available in the user's ~/.ssh. */
 export interface LocalSshKey {
   name: string;
   private_path: string;
@@ -96,7 +90,6 @@ export interface LocalSshKey {
   comment: string;
 }
 
-/** A saved command snippet. */
 export interface Snippet {
   id: string;
   name: string;
@@ -110,7 +103,6 @@ export interface SnippetInput {
   command: string;
 }
 
-/** A privileged operation recorded in the local audit trail. */
 export interface AuditEvent {
   id: string;
   action: string;
@@ -119,7 +111,6 @@ export interface AuditEvent {
   created_at: string;
 }
 
-/** One entry of a remote directory listing. */
 export interface RemoteFile {
   name: string;
   path: string;
@@ -130,4 +121,13 @@ export interface RemoteFile {
 export interface RemoteDir {
   path: string;
   entries: RemoteFile[];
+}
+
+export type TransferDirection = "upload" | "download";
+
+export interface TransferProgressEvent {
+  transferId: string;
+  direction: TransferDirection;
+  transferred: number;
+  total: number;
 }

@@ -51,7 +51,7 @@ desktop só seu, sem abrir mão do SSH de verdade:
 - **Agendamentos remotos**: comandos pontuais via systemd que rodam mesmo com o app fechado.
 - **Chaves SSH**: gerar, listar, copiar, testar, instalar em hosts e excluir.
 - **Snippets** de comandos reutilizáveis.
-- **SFTP**: navegar e editar arquivos remotos.
+- **SFTP**: navegue, edite, envie, baixe, renomeie e exclua arquivos e pastas remotas.
 - **Auditoria local** das operações privilegiadas.
 
 ## Stack

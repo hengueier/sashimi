@@ -198,3 +198,78 @@ export function useWriteRemoteFile(hostId: string) {
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["remote-file", hostId] }),
   });
 }
+
+function invalidateRemoteDir(queryClient: ReturnType<typeof useQueryClient>, hostId: string) {
+  void queryClient.invalidateQueries({ queryKey: ["remote-dir", hostId] });
+}
+
+export function useCreateRemoteFile(hostId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ parentPath, name }: { parentPath: string; name: string }) =>
+      ipc<string>("create_remote_file", { hostId, parentPath, name }),
+    onSuccess: () => invalidateRemoteDir(queryClient, hostId),
+  });
+}
+
+export function useCreateRemoteDir(hostId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ parentPath, name }: { parentPath: string; name: string }) =>
+      ipc<string>("create_remote_dir", { hostId, parentPath, name }),
+    onSuccess: () => invalidateRemoteDir(queryClient, hostId),
+  });
+}
+
+export function useRenameRemotePath(hostId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ path, newName }: { path: string; newName: string }) =>
+      ipc<string>("rename_remote_path", { hostId, path, newName }),
+    onSuccess: () => {
+      invalidateRemoteDir(queryClient, hostId);
+      void queryClient.invalidateQueries({ queryKey: ["remote-file", hostId] });
+    },
+  });
+}
+
+export function useDeleteRemotePath(hostId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (path: string) => ipc<void>("delete_remote_path", { hostId, path }),
+    onSuccess: () => {
+      invalidateRemoteDir(queryClient, hostId);
+      void queryClient.invalidateQueries({ queryKey: ["remote-file", hostId] });
+    },
+  });
+}
+
+export function useUploadRemoteFile(hostId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      localPath,
+      remoteDir,
+      transferId,
+    }: {
+      localPath: string;
+      remoteDir: string;
+      transferId: string;
+    }) => ipc<string>("upload_remote_file", { hostId, localPath, remoteDir, transferId }),
+    onSuccess: () => invalidateRemoteDir(queryClient, hostId),
+  });
+}
+
+export function useDownloadRemoteFile(hostId: string) {
+  return useMutation({
+    mutationFn: ({
+      remotePath,
+      localPath,
+      transferId,
+    }: {
+      remotePath: string;
+      localPath: string;
+      transferId: string;
+    }) => ipc<number>("download_remote_file", { hostId, remotePath, localPath, transferId }),
+  });
+}

@@ -1,6 +1,5 @@
 use std::sync::PoisonError;
 
-/// Errors raised by the domain layer.
 #[derive(Debug, thiserror::Error)]
 pub enum CoreError {
     #[error("database error: {0}")]

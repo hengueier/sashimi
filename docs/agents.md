@@ -35,6 +35,15 @@ Nesse caso, valide o frontend e o crate `core` e avise o usuário.
 - `src/lib/` — IPC tipado, tipos compartilhados, utilitários.
 - `docs/` — convenções e instruções versionadas.
 
+## Estilo de código
+
+- **Não use comentários no código**, incluindo doc comments, comentários inline,
+  comentários de configuração e comentários em scripts.
+- Priorize **encapsulamento** e **funções com nomes declarativos**. O código deve se
+  explicar por si só.
+- Se um bloco parecer precisar de comentário, extraia uma função ou renomeie conceitos
+  até que o comentário seja desnecessário.
+
 ## Regras de segurança (não negociáveis)
 
 - Senha de sudo apenas via stdin (`sudo -S`), nunca em argv; zerar memória depois.

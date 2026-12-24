@@ -1,4 +1,3 @@
-# Deploys the static site and signed APT repository to GitHub Pages.
 name: Deploy site
 
 on:

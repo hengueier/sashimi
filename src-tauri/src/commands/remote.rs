@@ -11,7 +11,6 @@ use super::{
     CommandError,
 };
 
-/// Captured output of a remote command.
 #[derive(Debug, Default)]
 pub(crate) struct RemoteOutput {
     pub stdout: String,
@@ -19,7 +18,6 @@ pub(crate) struct RemoteOutput {
     pub exit_code: Option<u32>,
 }
 
-/// Runs a command on the host and collects its output.
 pub(crate) async fn run(
     app: &AppHandle,
     host: &Host,
@@ -28,7 +26,6 @@ pub(crate) async fn run(
 ) -> Result<RemoteOutput, CommandError> {
     let auth = build_auth(app, host)?;
     let target = build_target(host);
-    // Keep the sender alive so `cancel.changed()` never resolves during the run.
     let (_cancel_tx, mut cancel) = watch::channel(false);
     let mut output = RemoteOutput::default();
 
@@ -49,7 +46,6 @@ pub(crate) async fn run(
     Ok(output)
 }
 
-/// Password line consumed by `sudo -S` (never placed in argv).
 pub(crate) fn sudo_stdin(password: &str) -> Zeroizing<Vec<u8>> {
     let mut bytes = Zeroizing::new(Vec::with_capacity(password.len() + 1));
     bytes.extend_from_slice(password.as_bytes());
@@ -57,7 +53,6 @@ pub(crate) fn sudo_stdin(password: &str) -> Zeroizing<Vec<u8>> {
     bytes
 }
 
-/// Quotes a value for a POSIX shell single-quoted string.
 pub(crate) fn shell_single_quote(value: &str) -> String {
     format!("'{}'", value.replace('\'', r#"'\''"#))
 }

@@ -1,11 +1,3 @@
-//! Reading and writing OpenSSH client configuration (`~/.ssh/config`).
-//!
-//! Parsing follows OpenSSH semantics for the options we care about:
-//! settings are resolved per concrete alias against global directives and
-//! every matching `Host` block (prefixes, wildcards, negations), with the
-//! first obtained value winning. `Include` is followed by [`parse_file`].
-//! `Match` blocks are ignored in this version.
-
 use std::{
     io,
     path::{Path, PathBuf},
@@ -17,7 +9,6 @@ use crate::inventory::Host;
 
 const MAX_INCLUDE_DEPTH: usize = 10;
 
-/// One concrete `Host` alias resolved from an OpenSSH config file.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SshConfigEntry {
     pub alias: String,
@@ -27,8 +18,6 @@ pub struct SshConfigEntry {
     pub identity_files: Vec<String>,
 }
 
-/// Parses OpenSSH config text. `Include` directives are ignored because there
-/// is no filesystem context; use [`parse_file`] to follow them.
 pub fn parse(content: &str) -> Vec<SshConfigEntry> {
     let mut parser = Parser::new(PathBuf::new(), None);
     parser.process(content);
@@ -36,8 +25,6 @@ pub fn parse(content: &str) -> Vec<SshConfigEntry> {
     parser.entries()
 }
 
-/// Parses an OpenSSH config file, following `Include` directives (globs are
-/// supported and relative paths resolve against `~/.ssh`, as in OpenSSH).
 pub fn parse_file(
     path: impl AsRef<Path>,
     home: impl AsRef<Path>,
@@ -52,7 +39,6 @@ pub fn parse_file(
     Ok(parser.entries())
 }
 
-/// Renders inventory hosts as OpenSSH config blocks.
 pub fn render(hosts: &[Host]) -> String {
     let mut used = std::collections::HashSet::new();
     let mut output = String::from("# Gerado pelo Sashimi\n");
@@ -80,8 +66,6 @@ struct Block {
 }
 
 impl Block {
-    /// OpenSSH matching: a positive pattern must match and no negated pattern
-    /// may match.
     fn matches(&self, alias: &str) -> bool {
         let mut matched = false;
         for pattern in &self.patterns {
@@ -140,7 +124,6 @@ impl Parser {
                     });
                 }
                 "match" => {
-                    // Conditional blocks are not modeled; ignore their settings.
                     self.finish_block();
                     self.in_match = true;
                 }
@@ -219,8 +202,6 @@ impl Parser {
             "port" if port.is_none() => {
                 port = value.parse::<u16>().ok().filter(|port| *port > 0);
             }
-            // IdentityFile is additive in OpenSSH: every matching value is
-            // tried in order, so we collect instead of taking the first.
             "identityfile" if !identity_files.iter().any(|existing| existing == value) => {
                 identity_files.push(value.to_string());
             }
@@ -263,7 +244,6 @@ fn include_paths(base: &Path, home: &Path, pattern: &str) -> Vec<PathBuf> {
     }
 }
 
-/// Case-insensitive match supporting `*` and `?`, like OpenSSH host patterns.
 fn wildcard_match(pattern: &str, value: &str) -> bool {
     let pattern: Vec<char> = pattern.to_lowercase().chars().collect();
     let value: Vec<char> = value.to_lowercase().chars().collect();
@@ -302,7 +282,6 @@ fn is_concrete(pattern: &str) -> bool {
             .any(|ch| matches!(ch, '*' | '?' | '[' | ']'))
 }
 
-/// Expands the `%h` (matched alias) and `%%` tokens in `HostName` values.
 fn expand_tokens(value: &str, alias: &str) -> String {
     let mut output = String::new();
     let mut chars = value.chars().peekable();
@@ -447,9 +426,6 @@ Host *
 
     #[test]
     fn global_defaults_win_when_declared_first() {
-        // OpenSSH resolves top to bottom: the first obtained value wins, so a
-        // global Port beats a later Host-specific one (why people put `Host *`
-        // defaults at the bottom of the file).
         let config = "Port 2200\n\nHost web\n    Port 2222\n";
 
         let entries = parse(config);
@@ -483,7 +459,6 @@ Host staging-web
 
         assert_eq!(find("prod-web").user.as_deref(), Some("deploy"));
         assert_eq!(find("prod-web").identity_files, vec!["~/.ssh/prod_key"]);
-        // First value wins: the prefix block above shadows the specific User.
         assert_eq!(find("prod-db").user.as_deref(), Some("deploy"));
         assert_eq!(find("prod-db").identity_files, vec!["~/.ssh/prod_key"]);
         assert_eq!(
@@ -495,8 +470,6 @@ Host staging-web
 
     #[test]
     fn accumulates_multiple_identity_files_in_order() {
-        // IdentityFile is additive in OpenSSH: every matching key is tried in
-        // order, unlike User/Port where the first value wins.
         let config = r#"
 Host srv-*
     IdentityFile ~/.ssh/private

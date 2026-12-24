@@ -1,9 +1,5 @@
 import type { Host, HostInput, LocalSshKey, Snippet } from "./types";
 
-/**
- * Browser-only stand-in for the Rust inventory commands. Data lives in
- * localStorage so the UI can be exercised without the Tauri shell.
- */
 
 const STORAGE_KEY = "sashimi:demo-hosts";
 
@@ -88,6 +84,79 @@ function readRemoteJobs(): DemoJob[] {
   } catch {
     return [];
   }
+}
+
+interface DemoRemoteEntry {
+  name: string;
+  path: string;
+  kind: "dir" | "file";
+  size: number;
+  content?: string;
+}
+
+const REMOTE_FS_KEY = "sashimi:demo-remote-fs";
+const DEMO_HOME = "/home/debian";
+const DEFAULT_REMOTE_FS: DemoRemoteEntry[] = [
+  { name: "logs", path: `${DEMO_HOME}/logs`, kind: "dir", size: 4096 },
+  {
+    name: "app.log",
+    path: `${DEMO_HOME}/logs/app.log`,
+    kind: "file",
+    size: 34,
+    content: "2026-12-24 app iniciado na porta 2222\n",
+  },
+  {
+    name: "app.conf",
+    path: `${DEMO_HOME}/app.conf`,
+    kind: "file",
+    size: 27,
+    content: "# demo\nport=2222\nuser=debian\n",
+  },
+  { name: "backup.tar.gz", path: `${DEMO_HOME}/backup.tar.gz`, kind: "file", size: 1048576 },
+];
+
+function normalizeDemoRemotePath(path: string): string {
+  const trimmed = path.trim();
+  if (!trimmed || trimmed === "~") return DEMO_HOME;
+  const expanded = trimmed.startsWith("~/") ? `${DEMO_HOME}/${trimmed.slice(2)}` : trimmed;
+  const withoutTrailing = expanded.replace(/\/+$/, "");
+  return withoutTrailing || "/";
+}
+
+function demoParentPath(path: string): string {
+  const index = path.lastIndexOf("/");
+  return index <= 0 ? "/" : path.slice(0, index);
+}
+
+function readDemoRemoteFs(): DemoRemoteEntry[] {
+  try {
+    const raw = localStorage.getItem(REMOTE_FS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as DemoRemoteEntry[];
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch {
+    return cloneDefaultRemoteFs();
+  }
+  return cloneDefaultRemoteFs();
+}
+
+function cloneDefaultRemoteFs(): DemoRemoteEntry[] {
+  return DEFAULT_REMOTE_FS.map((entry) => ({ ...entry }));
+}
+
+function writeDemoRemoteFs(entries: DemoRemoteEntry[]): void {
+  localStorage.setItem(REMOTE_FS_KEY, JSON.stringify(entries));
+}
+
+function validateDemoName(name: string): void {
+  if (!name.trim() || name === "." || name === ".." || name.includes("/")) {
+    throw { message: "nome inválido" };
+  }
+}
+
+function demoJoin(parent: string, name: string): string {
+  return parent === "/" ? `/${name}` : `${parent}/${name}`;
 }
 
 function readSudoOverrides(): Record<string, boolean> {
@@ -457,23 +526,138 @@ export async function mockInvoke<T>(command: string, args?: Record<string, unkno
     }
 
     case "list_remote_dir": {
-      const path = String(args?.path ?? "~");
-      const base = path === "~" ? "/home/debian" : path.replace(/\/$/, "");
-      return {
-        path: base,
-        entries: [
-          { name: "logs", path: `${base}/logs`, kind: "dir", size: 4096 },
-          { name: "app.conf", path: `${base}/app.conf`, kind: "file", size: 1024 },
-          { name: "backup.tar.gz", path: `${base}/backup.tar.gz`, kind: "file", size: 1048576 },
-        ],
-      } as T;
+      const path = normalizeDemoRemotePath(String(args?.path ?? "~"));
+      const entries = readDemoRemoteFs()
+        .filter((entry) => demoParentPath(entry.path) === path)
+        .sort((a, b) => {
+          if ((a.kind === "dir") !== (b.kind === "dir")) return a.kind === "dir" ? -1 : 1;
+          return a.name.localeCompare(b.name);
+        })
+        .map(({ name, path: entryPath, kind, size }) => ({
+          name,
+          path: entryPath,
+          kind,
+          size,
+        }));
+      return { path, entries } as T;
     }
 
-    case "read_remote_file":
-      return "# demo\nport=2222\nuser=debian\n" as T;
+    case "read_remote_file": {
+      const path = normalizeDemoRemotePath(String(args?.path ?? ""));
+      const entry = readDemoRemoteFs().find((item) => item.path === path && item.kind === "file");
+      if (!entry) throw { message: "arquivo não encontrado" };
+      return (entry.content ?? "") as T;
+    }
 
-    case "write_remote_file":
+    case "write_remote_file": {
+      const path = normalizeDemoRemotePath(String(args?.path ?? ""));
+      const content = String(args?.content ?? "");
+      const entries = readDemoRemoteFs();
+      const existing = entries.find((item) => item.path === path);
+      const size = new TextEncoder().encode(content).length;
+      if (existing) {
+        existing.kind = "file";
+        existing.size = size;
+        existing.content = content;
+      } else {
+        entries.push({
+          name: path.slice(path.lastIndexOf("/") + 1),
+          path,
+          kind: "file",
+          size,
+          content,
+        });
+      }
+      writeDemoRemoteFs(entries);
       return undefined as T;
+    }
+
+    case "create_remote_file": {
+      const parent = normalizeDemoRemotePath(String(args?.parentPath ?? "~"));
+      const name = String(args?.name ?? "");
+      validateDemoName(name);
+      const entries = readDemoRemoteFs();
+      const path = demoJoin(parent, name);
+      if (entries.some((entry) => entry.path === path)) {
+        throw { message: `já existe: ${name}` };
+      }
+      entries.push({ name, path, kind: "file", size: 0, content: "" });
+      writeDemoRemoteFs(entries);
+      return path as T;
+    }
+
+    case "create_remote_dir": {
+      const parent = normalizeDemoRemotePath(String(args?.parentPath ?? "~"));
+      const name = String(args?.name ?? "");
+      validateDemoName(name);
+      const entries = readDemoRemoteFs();
+      const path = demoJoin(parent, name);
+      if (entries.some((entry) => entry.path === path)) {
+        throw { message: `já existe: ${name}` };
+      }
+      entries.push({ name, path, kind: "dir", size: 4096 });
+      writeDemoRemoteFs(entries);
+      return path as T;
+    }
+
+    case "rename_remote_path": {
+      const resolved = normalizeDemoRemotePath(String(args?.path ?? ""));
+      const newName = String(args?.newName ?? "");
+      validateDemoName(newName);
+      const entries = readDemoRemoteFs();
+      const entry = entries.find((item) => item.path === resolved);
+      if (!entry) throw { message: "item não encontrado" };
+      if (entry.name === newName) return entry.path as T;
+      const destination = demoJoin(demoParentPath(resolved), newName);
+      if (entries.some((item) => item.path === destination)) {
+        throw { message: `destino já existe: ${newName}` };
+      }
+      const prefix = `${resolved}/`;
+      for (const item of entries) {
+        if (item.path === resolved) {
+          item.name = newName;
+          item.path = destination;
+        } else if (item.path.startsWith(prefix)) {
+          item.path = `${destination}${item.path.slice(resolved.length)}`;
+        }
+      }
+      writeDemoRemoteFs(entries);
+      return destination as T;
+    }
+
+    case "delete_remote_path": {
+      const resolved = normalizeDemoRemotePath(String(args?.path ?? ""));
+      if (resolved === "/") throw { message: "caminho protegido" };
+      const prefix = `${resolved}/`;
+      const entries = readDemoRemoteFs();
+      const remaining = entries.filter(
+        (entry) => entry.path !== resolved && !entry.path.startsWith(prefix),
+      );
+      writeDemoRemoteFs(remaining);
+      return undefined as T;
+    }
+
+    case "upload_remote_file": {
+      const remoteDir = normalizeDemoRemotePath(String(args?.remoteDir ?? "~"));
+      const localPath = String(args?.localPath ?? "");
+      const name = localPath.split(/[\\/]/).pop() ?? "";
+      validateDemoName(name);
+      const entries = readDemoRemoteFs();
+      const path = demoJoin(remoteDir, name);
+      const existing = entries.find((entry) => entry.path === path);
+      if (existing?.kind === "dir") throw { message: `já existe uma pasta: ${name}` };
+      if (existing) {
+        existing.size = 0;
+        existing.content = "";
+      } else {
+        entries.push({ name, path, kind: "file", size: 0, content: "" });
+      }
+      writeDemoRemoteFs(entries);
+      return path as T;
+    }
+
+    case "download_remote_file":
+      return 0 as T;
 
     case "list_audit_events":
       return [

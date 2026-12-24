@@ -7,7 +7,6 @@ use tauri::{AppHandle, Manager, State};
 use super::CommandError;
 use crate::AppState;
 
-/// Parsed contents of the user's OpenSSH client config.
 #[derive(Debug, Serialize)]
 pub struct SshConfigPreview {
     pub path: String,
@@ -74,7 +73,6 @@ fn write_private_file(path: &Path, content: &str) -> std::io::Result<()> {
         std::fs::create_dir_all(parent)?;
     }
 
-    // Write to a sibling temp file, restrict permissions, then rename atomically.
     let temp = path.with_extension("tmp-sashimi");
     std::fs::write(&temp, content)?;
 

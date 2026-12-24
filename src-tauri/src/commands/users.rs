@@ -5,7 +5,6 @@ use tauri::{AppHandle, State};
 use super::{credentials::sudo_password, remote, CommandError};
 use crate::AppState;
 
-/// Users of a host plus the reason sudo status may be missing.
 #[derive(Debug, Serialize)]
 pub struct SystemUsersReport {
     pub users: Vec<SystemUser>,
@@ -17,7 +16,6 @@ const SUDO_STATUS_SCRIPT: &str = r###"for u in $(getent passwd | awk -F: '$3 >= 
   sudo -l -U "$u" 2>&1 || true
 done"###;
 
-/// Lists human users of the host and whether each one can use sudo.
 #[tauri::command]
 pub async fn list_system_users(
     app: AppHandle,

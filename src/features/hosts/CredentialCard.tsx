@@ -20,7 +20,6 @@ interface CredentialCardProps {
   clearCommand: string;
 }
 
-/** Keyring-backed secret for a host (sudo password, SSH password...). */
 export function CredentialCard({
   hostId,
   title,
