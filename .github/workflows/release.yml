@@ -1,5 +1,6 @@
-# Builds, tests and publishes a GitHub release for every v* tag, then
-# refreshes the signed APT repository on GitHub Pages.
+# Builds, tests and publishes a GitHub release for every v* tag.
+# A successful run triggers the Deploy site workflow (workflow_run), which
+# refreshes the signed APT repository on GitHub Pages from the default branch.
 name: Release
 
 on:
@@ -9,8 +10,6 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 jobs:
   release:
@@ -78,8 +77,3 @@ jobs:
               --generate-notes \
               --verify-tag
           fi
-
-  pages:
-    needs: release
-    uses: ./.github/workflows/pages-deploy.yml
-    secrets: inherit
