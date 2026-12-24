@@ -1,6 +1,6 @@
 [package]
 name = "sashimi-core"
-version = "0.1.1"
+version = "0.1.2"
 description = "Domain logic for Sashimi (inventory, ssh, sudo, keys)"
 edition = "2021"
 
