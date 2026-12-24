@@ -58,15 +58,33 @@ React + TypeScript + Vite + Sass Modules no frontend.
 
 ## Instalação
 
-Baixe o `.deb` ou o AppImage na página de [Releases](https://github.com/hengueier/sashimi/releases).
+### Debian / Ubuntu via repositório APT
+
+```bash
+sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://hengueier.github.io/sashimi/apt/sashimi-archive-keyring.gpg \
+  | sudo tee /etc/apt/keyrings/sashimi-archive-keyring.gpg >/dev/null
+echo "deb [signed-by=/etc/apt/keyrings/sashimi-archive-keyring.gpg] https://hengueier.github.io/sashimi/apt stable main" \
+  | sudo tee /etc/apt/sources.list.d/sashimi.list >/dev/null
+sudo apt update
+sudo apt install sashimi
+```
+
+Atualizações chegam pelo próprio APT (`sudo apt update && sudo apt upgrade`). O repositório é
+assinado pela chave Sashimi Archive (fingerprint
+`1896 424F ABCD B60E F539 A9FA 440C D385 22E6 BCE6`).
+
+### Download direto (.deb ou AppImage)
+
+Baixe os artefatos na página de [Releases](https://github.com/hengueier/sashimi/releases/latest).
 
 ```bash
 # .deb (Debian/Ubuntu)
-sudo apt install ./Sashimi_0.1.0_amd64.deb
+sudo apt install ./Sashimi_<versão>_amd64.deb
 
 # AppImage
-chmod +x Sashimi_0.1.0_amd64.AppImage
-./Sashimi_0.1.0_amd64.AppImage
+chmod +x Sashimi_<versão>_amd64.AppImage
+./Sashimi_<versão>_amd64.AppImage
 ```
 
 ### Rodando do fonte
