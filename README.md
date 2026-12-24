@@ -21,6 +21,9 @@
   <img alt="Tauri" src="https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white" />
   <img alt="React" src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" />
   <img alt="Licença MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-ef7566" />
+  <a href="https://github.com/sponsors/hengueier" target="_blank" rel="noopener">
+    <img alt="GitHub Sponsors" src="https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?logo=githubsponsors&logoColor=white" />
+  </a>
 </p>
 
 ---
@@ -106,8 +109,8 @@ npm run tauri dev
 
 O Sashimi é gratuito e de código aberto. Se ele economiza seu tempo, considere apoiar:
 
-- ⭐ Deixe uma estrela no repositório
-- 💸 Links de doação em breve (GitHub Sponsors / Pix) — configure em `.github/FUNDING.yml`
+- 💖 **[Patrocine pelo GitHub Sponsors](https://github.com/sponsors/hengueier)**
+- ⭐ Deixe uma estrela no repositório e compartilhe com outros sysadmins
 
 ## Licença
 
