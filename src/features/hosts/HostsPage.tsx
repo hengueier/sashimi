@@ -213,27 +213,48 @@ export function HostsPage() {
                     selectionMode && selected.has(host.id) ? styles.hostCardSelected : ""
                   }`}
                 >
-                  {selectionMode && (
-                    <input
-                      type="checkbox"
-                      className={styles.checkbox}
-                      checked={selected.has(host.id)}
-                      onChange={() => toggle(host.id)}
-                      aria-label={`Selecionar ${host.label}`}
-                    />
-                  )}
+                  <div className={styles.hostTop}>
+                    {selectionMode && (
+                      <input
+                        type="checkbox"
+                        className={styles.checkbox}
+                        checked={selected.has(host.id)}
+                        onChange={() => toggle(host.id)}
+                        aria-label={`Selecionar ${host.label}`}
+                      />
+                    )}
 
-                  <button
-                    type="button"
-                    className={styles.hostLink}
-                    onClick={() => setSelectedHostId(host.id)}
-                  >
-                    <span className={styles.hostName}>{host.label}</span>
-                    <span className={styles.hostAddress}>
-                      {host.hostname}
-                      {host.port !== 22 ? `:${host.port}` : ""}
-                    </span>
-                  </button>
+                    <button
+                      type="button"
+                      className={styles.hostLink}
+                      onClick={() => setSelectedHostId(host.id)}
+                    >
+                      <span className={styles.hostName}>{host.label}</span>
+                      <span className={styles.hostAddress}>
+                        {host.hostname}
+                        {host.port !== 22 ? `:${host.port}` : ""}
+                      </span>
+                    </button>
+
+                    <div className={styles.actions}>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        aria-label={`Editar ${host.label}`}
+                        onClick={() => openEdit(host)}
+                      >
+                        <Pencil size={14} aria-hidden="true" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        aria-label={`Remover ${host.label}`}
+                        onClick={() => openDelete(host)}
+                      >
+                        <Trash2 size={14} aria-hidden="true" />
+                      </Button>
+                    </div>
+                  </div>
 
                   <div className={styles.hostMeta}>
                     <span className={styles.mono}>{host.username}</span>
@@ -256,25 +277,6 @@ export function HostsPage() {
                       ? new Date(host.last_seen_at).toLocaleString("pt-BR")
                       : "nunca conectada"}
                   </span>
-
-                  <div className={styles.actions}>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      aria-label={`Editar ${host.label}`}
-                      onClick={() => openEdit(host)}
-                    >
-                      <Pencil size={14} aria-hidden="true" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      aria-label={`Remover ${host.label}`}
-                      onClick={() => openDelete(host)}
-                    >
-                      <Trash2 size={14} aria-hidden="true" />
-                    </Button>
-                  </div>
                 </article>
               ))}
             </div>
