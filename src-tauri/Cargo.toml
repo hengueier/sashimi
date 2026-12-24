@@ -1,6 +1,6 @@
 [package]
 name = "sashimi"
-version = "0.1.0"
+version = "0.1.1"
 description = "Sashimi desktop shell"
 edition = "2021"
 
