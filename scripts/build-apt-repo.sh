@@ -84,13 +84,13 @@ packages_rel="dists/$DIST/$COMPONENT/binary-$ARCH/Packages"
   apt-ftparchive packages pool > "$packages_rel"
   gzip -9 -c "$packages_rel" > "$packages_rel.gz"
   apt-ftparchive \
-    -o APT::FTPArchive::Release::Origin="Sashimi" \
-    -o APT::FTPArchive::Release::Label="Sashimi" \
+    -o APT::FTPArchive::Release::Origin="SaSHimi" \
+    -o APT::FTPArchive::Release::Label="SaSHimi" \
     -o APT::FTPArchive::Release::Suite="$DIST" \
     -o APT::FTPArchive::Release::Codename="$DIST" \
     -o APT::FTPArchive::Release::Architectures="$ARCH" \
     -o APT::FTPArchive::Release::Components="$COMPONENT" \
-    -o APT::FTPArchive::Release::Description="Sashimi APT repository" \
+    -o APT::FTPArchive::Release::Description="SaSHimi APT repository" \
     release "dists/$DIST" > "dists/$DIST/Release"
 )
 

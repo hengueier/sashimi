@@ -201,7 +201,7 @@ name=$(echo '{name_b64}' | base64 -d | tr -d '\r\n' | head -c 80)
 calendar=$(date -d "@$epoch" '+%Y-%m-%d %H:%M:%S')
 cat > "/etc/systemd/system/sashimi-job-$id.service" <<EOF
 [Unit]
-Description=Sashimi job: $name
+Description=SaSHimi job: $name
 
 [Service]
 Type=oneshot
@@ -210,7 +210,7 @@ ExecStart=/bin/bash $dir/$id.sh
 EOF
 cat > "/etc/systemd/system/sashimi-job-$id.timer" <<EOF
 [Unit]
-Description=Sashimi timer: $name
+Description=SaSHimi timer: $name
 
 [Timer]
 OnCalendar=$calendar
@@ -250,7 +250,7 @@ for timer in /etc/systemd/system/sashimi-job-*.timer; do
   script="$HOME/.local/share/sashimi/jobs/$id.sh"
   echo "## $id"
   if [ -f "$service" ]; then
-    sed -n 's/^Description=Sashimi job: //p' "$service" | head -n1 | sed 's/^/name=/'
+    sed -n 's/^Description=SaSHimi job: //p' "$service" | head -n1 | sed 's/^/name=/'
   fi
   sed -n 's/^OnCalendar=//p' "$timer" | head -n1 | sed 's/^/calendar=/'
   echo "active=$(systemctl is-active "sashimi-job-$id.timer" 2>/dev/null || true)"

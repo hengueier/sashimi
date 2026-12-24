@@ -5,7 +5,7 @@ export interface ThemeInfo {
 }
 
 export const themes: ThemeInfo[] = [
-  { id: "sashimi", label: "Sashimi", mode: "dark" },
+  { id: "sashimi", label: "SaSHimi", mode: "dark" },
   { id: "uramaki", label: "Uramaki", mode: "light" },
   { id: "nori", label: "Nori", mode: "dark" },
   { id: "gari", label: "Gari", mode: "light" },

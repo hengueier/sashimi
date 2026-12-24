@@ -2,7 +2,7 @@
 
 ## Contexto
 
-Sashimi é um app desktop Linux (Debian-based na v1) para administrar máquinas
+SaSHimi é um app desktop Linux (Debian-based na v1) para administrar máquinas
 via SSH: inventário, comandos pontuais em lote, gestão de sudo, logs, chaves SSH,
 SFTP e snippets. **Sem terminal interativo** e **sem Python** no projeto.
 
